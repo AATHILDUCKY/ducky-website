@@ -1,9 +1,44 @@
 import { z } from 'zod';
 import { pool } from '@/lib/db';
-import { apiRun, apiJson, requireDesk, readJson, ApiError } from '@/lib/client-api';
-import { cursorSchema, threadUpdateSchema } from '@/lib/chat-validation';
+import { apiRun, apiJson, requireDesk, readJson, ApiError, takeRate } from '@/lib/client-api';
+import { cursorSchema, threadUpdateSchema, threadDeleteSchema } from '@/lib/chat-validation';
 import { threadDetail } from '@/lib/client-threads';
 type Props = { params: Promise<{ id: string }> };
+export async function DELETE(request: Request, { params }: Props) {
+  return apiRun(async () => {
+    await requireDesk(request);
+    const { id } = await params;
+    const data = threadDeleteSchema.safeParse(await readJson(request, 1024));
+    if (!z.uuid().safeParse(id).success || !data.success)
+      throw new ApiError(400, 'Open the conversation again before deleting it.');
+    await takeRate(pool, 'desk-delete', 30, 60);
+    const db = await pool.connect();
+    try {
+      await db.query('BEGIN');
+      const result = await db.query(
+        'SELECT contact_id,updated_at=$2::timestamptz AS current FROM client_threads WHERE id=$1 FOR UPDATE',
+        [id, data.data.revision],
+      );
+      if (!result.rowCount) throw new ApiError(404, 'Conversation not found.');
+      if (!result.rows[0].current)
+        throw new ApiError(
+          409,
+          'This conversation has new activity. Reopen it and review before deleting.',
+        );
+      // Messages and alerts cascade. Remove the source brief too, so setup cannot reimport it.
+      await db.query('DELETE FROM client_threads WHERE id=$1', [id]);
+      if (result.rows[0].contact_id)
+        await db.query('DELETE FROM contact_requests WHERE id=$1', [result.rows[0].contact_id]);
+      await db.query('COMMIT');
+      return apiJson({ success: true });
+    } catch (error) {
+      await db.query('ROLLBACK');
+      throw error;
+    } finally {
+      db.release();
+    }
+  });
+}
 export async function GET(request: Request, { params }: Props) {
   return apiRun(async () => {
     await requireDesk(request);

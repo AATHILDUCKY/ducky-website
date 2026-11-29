@@ -23,6 +23,7 @@ export const threadUpdateSchema = z.object({
       'Use the current conversation revision.',
     ),
 });
+export const threadDeleteSchema = threadUpdateSchema.pick({ revision: true });
 export const cursorSchema = z
   .string()
   .regex(/^\d{1,19}$/)

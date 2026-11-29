@@ -5,9 +5,18 @@ import {
   messageSchema,
   cursorSchema,
   threadUpdateSchema,
+  threadDeleteSchema,
 } from '../lib/chat-validation';
 import { contactSchema } from '../lib/contact-validation';
 import { randomUUID } from 'node:crypto';
+test('deleting a conversation requires the revision the owner reviewed', () => {
+  assert.equal(threadDeleteSchema.safeParse({}).success, false);
+  assert.equal(threadDeleteSchema.safeParse({ revision: 'invalid' }).success, false);
+  assert.equal(
+    threadDeleteSchema.safeParse({ revision: '2026-11-30 01:00:00.123456+00' }).success,
+    true,
+  );
+});
 test('guest chat normalizes identity and bounds messages and cursors', () => {
   assert.equal(
     guestSchema.parse({ name: ' Test Person ', email: 'TEST@example.com' }).email,

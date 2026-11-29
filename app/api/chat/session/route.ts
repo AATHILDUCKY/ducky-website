@@ -33,7 +33,10 @@ export async function POST(request: Request) {
     requireOrigin(request);
     const parsed = guestSchema.safeParse(await readJson(request));
     if (!parsed.success) throw new ApiError(400, 'Enter your name and a valid email address.');
-    if (await guest()) return apiJson(await state());
+    if (await guest()) {
+      const current = await state();
+      if (current.threads.length) return apiJson(current);
+    }
     await takeRate(pool, 'chat-create-global', 40, 3600);
     await takeRate(pool, 'chat-create-' + hashToken(parsed.data.email), 4, 3600);
     const db = await pool.connect();

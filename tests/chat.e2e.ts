@@ -3,6 +3,61 @@ import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
 test.afterAll(() => db.end());
+test('deleting a conversation clears the guest cache and lets the same browser start again', async ({
+  browser,
+  request,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ baseURL });
+  const email = `deleted-chat-${randomUUID()}@example.com`;
+  let token = '';
+  try {
+    const page = await context.newPage();
+    await page.goto('/chat');
+    await page.getByLabel('Your name', { exact: true }).fill('Deletion recovery QA');
+    await page.getByLabel('Email address', { exact: true }).fill(email);
+    await page.getByRole('button', { name: 'Start conversation', exact: true }).click();
+    await expect(page.locator('.chat-session-row')).toBeVisible();
+    const state = await (await context.request.get('/api/chat/session')).json();
+    const id = state.threads[0].id;
+    await page.getByLabel('Your message', { exact: true }).fill('Temporary project message.');
+    await page.getByRole('button', { name: 'Send chat message' }).click();
+    await expect(page.locator('.chat-bubble-visitor')).toContainText('Temporary project');
+    const login = await request.post('/api/desk/session', {
+      data: { username: process.env.ADMIN_USERNAME, password: process.env.ADMIN_PASSWORD },
+    });
+    expect(login.status()).toBe(200);
+    token = (await login.json()).token;
+    const headers = { Authorization: 'Bearer ' + token };
+    const detail = await (await request.get('/api/desk/threads/' + id, { headers })).json();
+    expect(
+      (
+        await request.delete('/api/desk/threads/' + id, {
+          headers,
+          data: { revision: detail.thread.revision },
+        })
+      ).status(),
+    ).toBe(200);
+    await expect(page.getByRole('button', { name: 'Start conversation', exact: true })).toBeVisible(
+      { timeout: 20000 },
+    );
+    expect(
+      await page.evaluate((threadId) => sessionStorage.getItem('ducky-chat-cache:' + threadId), id),
+    ).toBeNull();
+    await expect(page.getByLabel('Email address', { exact: true })).toHaveValue(email);
+    await page.getByRole('button', { name: 'Start conversation', exact: true }).click();
+    await expect(page.locator('.chat-session-row')).toBeVisible();
+    const next = await (await context.request.get('/api/chat/session')).json();
+    expect(next.threads).toHaveLength(1);
+    expect(next.threads[0].id).not.toBe(id);
+  } finally {
+    if (token)
+      await request.delete('/api/desk/session', { headers: { Authorization: 'Bearer ' + token } });
+    await db.query('DELETE FROM client_threads WHERE email=$1', [email]);
+    await db.query('DELETE FROM chat_visitors WHERE email=$1', [email]);
+    await context.close();
+  }
+});
 test('guest chat persists privately, desktop replies and queue work, and acknowledgement preserves newer alerts', async ({
   browser,
   request,

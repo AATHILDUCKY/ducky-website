@@ -4,6 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { MessageCircle, Send, ShieldCheck, Loader2, RefreshCw } from 'lucide-react';
 type Message = { id: string; sender: 'visitor' | 'admin'; content: string; created_at: string };
 type Thread = { id: string; subject: string; state: string; source: string };
+class ChatApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 async function api(path: string, body?: unknown, method?: string) {
   const response = await fetch(path, {
     method: method || (body ? 'POST' : 'GET'),
@@ -12,7 +20,8 @@ async function api(path: string, body?: unknown, method?: string) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const value = await response.json();
-  if (!response.ok) throw new Error(value.error || 'Could not connect. Try again.');
+  if (!response.ok)
+    throw new ChatApiError(response.status, value.error || 'Could not connect. Try again.');
   return value;
 }
 function cache(id: string, messages: Message[]) {
@@ -98,6 +107,17 @@ export function GuestChat() {
         timer = setTimeout(poll, data.hasMore ? 100 : 5000);
       } catch (e) {
         if (!disposed) {
+          if (e instanceof ChatApiError && e.status === 404) {
+            try {
+              sessionStorage.removeItem('ducky-chat-cache:' + selected);
+              sessionStorage.removeItem('ducky-chat-draft:' + selected);
+            } catch {}
+            setMessages([]);
+            setDraft('');
+            pending.current = null;
+            await loadSession();
+            return;
+          }
           setError((e as Error).message);
           timer = setTimeout(poll, 15000);
         }
@@ -219,7 +239,7 @@ export function GuestChat() {
             <Loader2 size={25} />
             <p>Restoring your conversation…</p>
           </div>
-        ) : !visitor ? (
+        ) : !visitor || !threads.length ? (
           <form className="chat-start" ref={form} onSubmit={start}>
             <MessageCircle size={32} />
             <h2>Let’s get introduced.</h2>
@@ -229,11 +249,25 @@ export function GuestChat() {
             </p>
             <label>
               Your name
-              <input name="name" autoComplete="name" required minLength={2} maxLength={100} />
+              <input
+                name="name"
+                defaultValue={visitor?.name || ''}
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={100}
+              />
             </label>
             <label>
               Email address
-              <input name="email" type="email" autoComplete="email" required maxLength={254} />
+              <input
+                name="email"
+                defaultValue={visitor?.email || ''}
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={254}
+              />
             </label>
             <small>Your email is for contact, not a verified account or login.</small>
             <button className="button button-primary" disabled={sending}>
