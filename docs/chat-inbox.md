@@ -14,7 +14,7 @@ The website keeps its existing theme. Public pages have a floating chat link; `/
 
 ## Owner endpoints
 
-- `POST /api/desk/session`: admin username/password authentication with throttling; returns an opaque 12-hour desktop token.
+- `POST /api/desk/session`: admin username/password authentication with throttling; returns an opaque persistent desktop token, revoked on logout or admin credential changes.
 - `DELETE /api/desk/session`: revoke that token.
 - `GET /api/desk/threads?q=&view=&offset=`: at most 100 summaries, queue totals, and pending alert metadata. All private endpoints require a bearer token, independently of website cookies.
 - `GET /api/desk/threads/:id?after=&before=`: private brief, management fields, and message history.

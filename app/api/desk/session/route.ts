@@ -30,11 +30,11 @@ export async function POST(request: Request) {
     const token = newToken();
     await pool.query('DELETE FROM desk_sessions WHERE expires_at<now()');
     await pool.query(
-      "INSERT INTO desk_sessions(token_hash,credential_version,expires_at) VALUES($1,$2,now()+interval '12 hours')",
+      "INSERT INTO desk_sessions(token_hash,credential_version,expires_at) VALUES($1,$2,'infinity'::timestamptz)",
       [hashToken(token), credentialVersion()],
     );
     await pool.query("DELETE FROM client_rate_limits WHERE key='desk-login'");
-    return apiJson({ token, expiresIn: 43200, username: process.env.ADMIN_USERNAME });
+    return apiJson({ token, expiresIn: null, username: process.env.ADMIN_USERNAME });
   });
 }
 export async function DELETE(request: Request) {
