@@ -4,9 +4,8 @@ export const ADSENSE_SCRIPT_URL = `https://pagead2.googlesyndication.com/pagead/
 export function isAdPage(pathname: string) {
   const path = pathname.replace(/\/+$/, '') || '/';
   return (
-    ['/about', '/tools', '/contact', '/research', '/blog', '/forum'].includes(path) ||
-    /^\/blog\/[^/]+$/.test(path) ||
-    (path !== '/forum/new' && /^\/forum\/[^/]+$/.test(path))
+    ['/about', '/tools', '/contact', '/research', '/blog'].includes(path) ||
+    /^\/blog\/[^/]+$/.test(path)
   );
 }
 

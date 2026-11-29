@@ -2,7 +2,8 @@
 server {
     listen 80;
     server_name aathilducky.com www.aathilducky.com;
-    client_max_body_size 11m;
+    client_max_body_size 51m;
+    # Do not configure proxy/CDN caching for /api/chat/ or /api/desk/.
     gzip on;
     gzip_types text/css application/javascript application/json application/xml image/svg+xml;
     location / {

@@ -10,3 +10,5 @@ playwright-report
 .env.*
 package-lock.json
 db/source-snapshot.json
+
+/desktop-local/

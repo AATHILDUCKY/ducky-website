@@ -77,7 +77,11 @@ export async function saveHomepage(
         error: 'The saved homepage changed. Reload the editor to review the latest version.',
       };
     }
-    const mediaIds = [data.branding.logo, data.hero.portrait.src]
+    const mediaIds = [
+      data.branding.logo,
+      data.hero.portrait.src,
+      ...data.works.items.map((work) => work.image),
+    ]
       .filter((src) => src.startsWith('/media/'))
       .map((src) => src.slice(7));
     if (mediaIds.length) {

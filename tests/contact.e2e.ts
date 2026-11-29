@@ -9,6 +9,9 @@ test.afterAll(async () => {
   await db.query('DELETE FROM contact_requests WHERE email=ANY($1::text[])', [
     [email, dashboardEmail],
   ]);
+  await db.query('DELETE FROM chat_visitors WHERE email=ANY($1::text[])', [
+    [email, dashboardEmail],
+  ]);
   await db.query('DELETE FROM contact_rate_limits WHERE key=ANY($1::text[])', [
     [email, dashboardEmail].map((value) => createHash('sha256').update(value).digest('hex')),
   ]);
@@ -21,7 +24,7 @@ test('contact form delivers a private request to the protected admin inbox', asy
   await page.goto('/admin/requests');
   await expect(page).toHaveURL(/\/admin\/login/);
   await page.goto('/contact');
-  await expect(page.getByRole('heading', { name: 'Send me a message.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tell me about your project.' })).toBeVisible();
   await page.getByLabel('Your name', { exact: true }).fill('Contact QA');
   await page.getByLabel('Email address', { exact: true }).fill(email);
   await page.getByLabel('Subject', { exact: true }).fill(subject);

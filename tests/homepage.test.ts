@@ -24,50 +24,51 @@ const profile = {
   ],
 };
 const defaults = () => homepageSchema.parse(createHomepageDefaults(profile, undefined));
-test('landing art direction refreshes template copy without changing saved data', () => {
+test('freelance content keeps the original renderer and makes services and work editable', () => {
   const saved = defaults();
   const original = structuredClone(saved);
   const refreshed = landingHomepage(saved);
-  assert.equal(refreshed.hero.heading, 'Breaking things.');
-  assert.equal(refreshed.hero.accentHeading, 'Building trust.');
-  assert.deepEqual(refreshed.order, [
-    'hero',
-    'highlights',
-    'experience',
-    'tools',
-    'about',
-    'writeups',
-    'contact',
-  ]);
+  assert.equal(refreshed.hero.heading, 'Good ideas deserve');
+  assert.equal(refreshed.hero.accentHeading, 'great execution.');
+  assert.equal(refreshed.services.items.length, 4);
+  assert.deepEqual(
+    refreshed.services.items.map((item) => item.title),
+    ['Websites & web apps', 'AI agents & automation', 'Web & API security', 'Video editing'],
+  );
+  assert.ok(refreshed.order.includes('works'));
   assert.equal(homepageSchema.safeParse(refreshed).success, true);
   assert.deepEqual(saved, original);
   assert.deepEqual(landingHomepage(refreshed), refreshed);
 });
-test('experience follows the metric section and section labels follow the new order', () => {
-  const saved = defaults();
-  saved.order = ['hero', 'highlights', 'tools', 'about', 'experience', 'writeups', 'contact'];
-  saved.experience.eyebrow = '03 / THE JOURNEY';
-  saved.tools.eyebrow = '01 / THE WORKBENCH';
-  saved.about.eyebrow = '02 / BEHIND THE HANDLE';
-  const refreshed = landingHomepage(saved);
-  assert.deepEqual(refreshed.order.slice(0, 3), ['hero', 'highlights', 'experience']);
-  assert.deepEqual(refreshed.order.slice(-2), ['writeups', 'contact']);
-  assert.equal(refreshed.experience.eyebrow, '01 / THE JOURNEY');
-  assert.equal(refreshed.tools.eyebrow, '02 / THE WORKBENCH');
-  assert.equal(refreshed.about.eyebrow, '03 / BEHIND THE HANDLE');
-  assert.deepEqual(refreshed.experience.items, saved.experience.items);
-  assert.deepEqual(landingHomepage(refreshed), refreshed);
+test('legacy homepage migration adds services and works without losing custom content', () => {
+  const current = defaults();
+  const { services, works, ...old } = current;
+  const legacy = {
+    ...old,
+    version: 3,
+    order: old.order.filter((key) => key !== 'services' && key !== 'works'),
+    hero: { ...old.hero, heading: 'My custom introduction' },
+  };
+  const before = structuredClone(legacy);
+  const migrated = homepageSchema.parse(upgradeHomepage(legacy));
+  assert.equal(migrated.hero.heading, 'My custom introduction');
+  assert.deepEqual(migrated.experience, current.experience);
+  assert.deepEqual(migrated.branding, current.branding);
+  assert.deepEqual(migrated.services, services);
+  assert.deepEqual(migrated.works, works);
+  assert.deepEqual(upgradeHomepage(migrated), migrated);
+  assert.deepEqual(legacy, before);
 });
-test('existing landing layout moves highlights after the hero and keeps blogs before contact', () => {
-  const saved = defaults();
-  saved.order = ['hero', 'tools', 'about', 'highlights', 'experience', 'writeups', 'contact'];
-  const original = structuredClone(saved);
-  const refreshed = landingHomepage(saved);
-  assert.deepEqual(refreshed.order.slice(0, 2), ['hero', 'highlights']);
-  assert.deepEqual(refreshed.order.slice(-2), ['writeups', 'contact']);
-  assert.deepEqual(refreshed.highlights, saved.highlights);
-  assert.deepEqual(saved, original);
-  assert.deepEqual(landingHomepage(refreshed), refreshed);
+test('the saved journal introduction with an empty headline receives freelance copy', () => {
+  const data = defaults();
+  data.hero.heading = '';
+  data.hero.eyebrow = 'A PERSONAL LEARNING JOURNAL';
+  data.hero.accentHeading = 'Security Engineer.';
+  const migrated = homepageSchema.parse(upgradeHomepage(data));
+  assert.equal(migrated.hero.heading, 'Good ideas deserve');
+  assert.equal(migrated.hero.buttons[0].href, '/contact');
+  assert.ok(migrated.hero.description.includes('AI agents'));
+  assert.deepEqual(upgradeHomepage(migrated), migrated);
 });
 test('landing art direction preserves custom copy, branding, links, order, and hidden sections', () => {
   const saved = defaults();
@@ -91,8 +92,8 @@ test('homepage defaults preserve profile content without retired sections or nav
   assert.equal(data.hero.portrait.src, profile.portrait);
   assert.equal(data.contact.email, profile.email);
   assert.equal(data.experience.items[0].description, profile.experience[0].description);
-  assert.equal(data.version, 3);
-  assert.equal(data.order.length, 7);
+  assert.equal(data.version, 4);
+  assert.equal(data.order.length, 9);
   assert.ok(!('projects' in data));
   assert.ok(!('freelance' in data));
   assert.ok(data.navigation.items.some((link) => link.href === '/blog'));
@@ -108,6 +109,13 @@ test('homepage links allow useful destinations and reject executable or ambiguou
   ])
     assert.equal(validHomeHref(href), true, href);
   for (const href of [
+    '/shop',
+    '/shop/checkout',
+    '/admin/shop',
+    '/admin/orders',
+    '/forum',
+    '/forum/post?view=full',
+    '/admin/forum',
     '/projects',
     '/projects/example?view=full',
     '/freelance/',
@@ -195,7 +203,7 @@ test('homepage revisions merge unrelated sections and reject overlapping edits',
   assert.deepEqual(merged.conflicts, []);
   assert.equal(merged.data.hero.heading, 'Local heading');
   assert.equal(merged.data.footer.copyright, 'Remote footer');
-  assert.equal(original.hero.heading, 'Learning in public.');
+  assert.equal(original.hero.heading, 'Good ideas deserve');
   remote.hero.heading = 'A different remote heading';
   assert.deepEqual(mergeHomepageChanges(remote, local, expected).conflicts, ['hero']);
   remote.hero.heading = local.hero.heading;
@@ -215,6 +223,8 @@ test('version 2 migration removes retired pages and preserves unrelated custom c
       ...current.navigation,
       items: [
         ...current.navigation.items,
+        { id: 'old-shop', label: 'Shop', href: '/shop' },
+        { id: 'old-forum', label: 'Forum', href: '/forum' },
         { id: 'old-projects', label: 'Projects', href: '/projects/' },
         { id: 'old-freelance', label: 'Freelance', href: '/freelance?view=all' },
       ],
@@ -223,6 +233,7 @@ test('version 2 migration removes retired pages and preserves unrelated custom c
       ...current.footer,
       links: [
         ...current.footer.links,
+        { id: 'old-discussion', label: 'Discussion', href: '/forum/old-post' },
         { id: 'old-case', label: 'Case study', href: '/projects/old-case' },
       ],
     },
@@ -244,7 +255,7 @@ test('version 2 migration removes retired pages and preserves unrelated custom c
   };
   const before = structuredClone(legacy);
   const migrated = homepageSchema.parse(upgradeHomepage(legacy));
-  assert.equal(migrated.version, 3);
+  assert.equal(migrated.version, 4);
   assert.equal(migrated.branding.name, 'My custom brand');
   assert.equal(migrated.hero.heading, 'My custom introduction');
   assert.deepEqual(migrated.order, current.order);
@@ -262,20 +273,22 @@ test('version 2 migration removes retired pages and preserves unrelated custom c
   assert.ok(!/href="\/(projects|freelance)(\/|\?|"|#)/.test(html));
 });
 
-test('journal redesign leads with writing and preserves personalized content and layout', async () => {
-  const { journalHomepage } = await import('../lib/homepage-journal.mjs');
+test('portfolio rendering retains existing theme classes and excludes retired shop links', () => {
   const data = defaults();
-  assert.deepEqual(data.order.slice(0, 3), ['hero', 'writeups', 'tools']);
-  assert.equal(data.hero.buttons[0].href, '/blog');
-  assert.equal(data.hero.portrait.name, profile.name);
-  assert.ok(data.hero.portrait.tags.includes('Content Creator'));
-  assert.deepEqual(journalHomepage(data, profile), data);
-  const custom = structuredClone(data);
-  custom.hero.heading = 'My custom journal';
-  custom.hero.description = 'A personal introduction';
-  custom.hero.buttons[0].href = '/research';
-  custom.writeups.heading = 'My custom reading list';
-  custom.order.reverse();
-  assert.deepEqual(journalHomepage(custom, profile), custom);
-  assert.equal(data.order[0], 'hero');
+  const html = renderToStaticMarkup(createElement(HomepageSections, { data }));
+  assert.ok(html.includes('class="hero container"'));
+  assert.ok(html.includes('signature-avatar'));
+  assert.ok(html.includes('home-tools-grid'));
+  assert.ok(html.includes('data-home-section="works"'));
+  assert.ok(html.includes('data-home-section="services"'));
+  assert.ok(!html.includes('freelance-home'));
+  assert.ok(!html.includes('href="/shop'));
+  assert.ok(html.includes('AI agents &amp; automation'));
+  assert.ok(html.includes('Video editing'));
+  data.works.enabled = false;
+  assert.ok(
+    !renderToStaticMarkup(createElement(HomepageSections, { data })).includes(
+      'data-home-section="works"',
+    ),
+  );
 });

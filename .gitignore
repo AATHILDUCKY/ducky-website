@@ -12,3 +12,6 @@ playwright-report/
 
 
 #note
+
+# Private Ubuntu desktop inbox: local only, never commit or push.
+/desktop-local/

@@ -5,9 +5,8 @@ export const publicPaths = [
   '/research',
   '/tools',
   '/blog',
-  '/forum',
+  '/works',
   '/contact',
-  '/shop',
 ];
 export function xmlEscape(value: string) {
   return value.replace(

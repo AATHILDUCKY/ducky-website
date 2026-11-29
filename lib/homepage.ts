@@ -18,6 +18,6 @@ export const getHomepage = unstable_cache(
     const [profile, reference] = await Promise.all([getProfile(), getReference()]);
     return landingHomepage(homepageSchema.parse(createHomepageDefaults(profile, reference)));
   },
-  ['homepage-v3-editorial-home', contentVersion],
+  ['homepage-v4-works-page', contentVersion],
   { tags: ['content'], revalidate: 3600 },
 );

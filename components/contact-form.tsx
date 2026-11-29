@@ -1,5 +1,6 @@
 'use client';
 import { useActionState, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Send, CheckCircle2 } from 'lucide-react';
 import { submitContactRequest } from '@/app/contact-actions';
 const empty = { name: '', email: '', subject: '', message: '' };
@@ -14,6 +15,7 @@ export function ContactForm() {
   useEffect(() => {
     if (state.success) {
       setValues(empty);
+      ref.current?.reset();
       setSubmissionId(crypto.randomUUID());
     } else if (state.errors)
       ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
@@ -22,8 +24,11 @@ export function ContactForm() {
     <section className="contact-request-section container" aria-labelledby="contact-request-title">
       <div className="contact-request-intro">
         <span className="eyebrow">LET’S CONNECT</span>
-        <h2 id="contact-request-title">Send me a message.</h2>
-        <p>Have a question, an idea, or a collaboration in mind? Leave the details here.</p>
+        <h2 id="contact-request-title">Tell me about your project.</h2>
+        <p>
+          Tell me what you need: a website, an AI agent, a security review, or a video edit. Include
+          your goals, timeline, and budget if you have one.
+        </p>
         <span className="contact-privacy">Your message is shared privately with Aathil.</span>
       </div>
       <form ref={ref} action={action} className="contact-request-form">
@@ -52,7 +57,7 @@ export function ContactForm() {
                   onChange={(e) => setValues({ ...values, [field]: e.target.value })}
                   aria-invalid={!!state.errors?.[field]}
                   aria-describedby={state.errors?.[field] ? `${field}-error` : undefined}
-                  placeholder="Tell me a little about what you have in mind…"
+                  placeholder="What would you like to create or improve? Share your goals, timeline, and any useful links…"
                 />
               ) : (
                 <input
@@ -76,6 +81,52 @@ export function ContactForm() {
               )}
             </div>
           ))}
+          <div className="contact-field">
+            <label htmlFor="project-type">What do you need?</label>
+            <select id="project-type" name="project_type" defaultValue="">
+              <option value="">Choose a service (optional)</option>
+              {[
+                'Web development',
+                'AI agents & automation',
+                'Security review',
+                'Video editing',
+                'Something else',
+              ].map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </div>
+          <div className="contact-field">
+            <label htmlFor="project-budget">Budget range</label>
+            <input
+              id="project-budget"
+              name="budget"
+              maxLength={120}
+              placeholder="Your range and currency (optional)"
+            />
+          </div>
+          <div className="contact-field">
+            <label htmlFor="project-timeline">Timeline</label>
+            <input
+              id="project-timeline"
+              name="timeline"
+              maxLength={120}
+              placeholder="When would you like to start?"
+            />
+          </div>
+          <div className="contact-field">
+            <label htmlFor="project-reference">Website or reference link</label>
+            <input
+              id="project-reference"
+              name="reference_url"
+              type="url"
+              maxLength={2000}
+              placeholder="https://… (optional)"
+            />
+            {state.errors?.reference_url && (
+              <small className="contact-field-error">{state.errors.reference_url[0]}</small>
+            )}
+          </div>
         </div>
         <div
           className={`contact-feedback ${state.success ? 'success' : ''}`}
@@ -84,6 +135,11 @@ export function ContactForm() {
         >
           {state.success && <CheckCircle2 size={19} />} {state.message}
         </div>
+        {state.success && state.threadId && (
+          <Link className="contact-chat-followup" href={'/chat?thread=' + state.threadId}>
+            Open your private conversation to receive replies
+          </Link>
+        )}
         <button className="button button-dark" disabled={pending} type="submit">
           <Send size={18} />
           {pending ? 'Sending…' : 'Send message'}

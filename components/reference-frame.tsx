@@ -2,6 +2,8 @@
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { isRemovedPageHref } from '@/lib/site-navigation.mjs';
+import { ChatLauncher } from './chat-launcher';
 import { SignatureBrand } from './signature-brand';
 import type { HomepageSite } from '@/lib/homepage-schema';
 function Icon({ name }: { name: string }) {
@@ -24,12 +26,9 @@ export function ReferenceFrame({
 }) {
   const routePath = usePathname();
   const pathname = preview ? '/' : routePath;
-  const forumLinks = site.navigation.items.some((item) => item.href === '/forum')
-    ? site.navigation.items
-    : [...site.navigation.items, { id: 'nav-forum', href: '/forum', label: 'Forum' }];
-  const links = forumLinks.some((item) => item.href === '/shop')
-    ? forumLinks
-    : [...forumLinks, { id: 'nav-shop', href: '/shop', label: 'Shop' }];
+  const navigationLinks = site.navigation.items.filter((item) => !isRemovedPageHref(item.href));
+  const footerLinks = site.footer.links.filter((item) => !isRemovedPageHref(item.href));
+  const links = navigationLinks;
   const mobileLinks = site.navigation.contact.enabled
     ? [
         ...links,
@@ -41,6 +40,7 @@ export function ReferenceFrame({
       ]
     : links;
   const isActive = (url: string) => {
+    if (url.includes('#')) return false;
     const path = url.split(/[?#]/)[0];
     return path === '/'
       ? pathname === '/'
@@ -120,43 +120,35 @@ export function ReferenceFrame({
           <div className="container app-theme supplemental-page">{children}</div>
         )}
       </main>
-      {page !== 'forum' && (
-        <footer className="site-footer container">
-          <div className="footer-statement" aria-hidden="true">
-            <span>STAY</span>
-            <span>CURIOUS.</span>
-            <Icon name="arrow" />
+      <footer className="site-footer container">
+        <div className="footer-statement" aria-hidden="true">
+          <span>STAY</span>
+          <span>CURIOUS.</span>
+          <Icon name="arrow" />
+        </div>
+        <div className="footer-inner">
+          <div>
+            <Link className="brand" href="/" aria-label={site.branding.homeLabel}>
+              <SignatureBrand branding={site.branding} />
+            </Link>
+            <p>{site.footer.copyright.replaceAll('{year}', String(new Date().getFullYear()))}</p>
           </div>
-          <div className="footer-inner">
-            <div>
-              <Link className="brand" href="/" aria-label={site.branding.homeLabel}>
-                <SignatureBrand branding={site.branding} />
+          <nav className="footer-pages" aria-label="Footer navigation">
+            {footerLinks.map(({ id, href: url, label }) => (
+              <Link key={id} href={url} aria-current={isActive(url) ? 'page' : undefined}>
+                {label}
               </Link>
-              <p>{site.footer.copyright.replaceAll('{year}', String(new Date().getFullYear()))}</p>
-            </div>
-            <nav className="footer-pages" aria-label="Footer navigation">
-              {[
-                ...(site.footer.links.some((item) => item.href === '/forum')
-                  ? site.footer.links
-                  : [...site.footer.links, { id: 'footer-forum', href: '/forum', label: 'Forum' }]),
-                ...(!site.footer.links.some((item) => item.href === '/shop')
-                  ? [{ id: 'footer-shop', href: '/shop', label: 'Shop' }]
-                  : []),
-              ].map(({ id, href: url, label }) => (
-                <Link key={id} href={url} aria-current={isActive(url) ? 'page' : undefined}>
-                  {label}
-                </Link>
-              ))}
-            </nav>
-            {site.footer.showBackToTop && (
-              <a className="footer-top" href="#top">
-                {site.footer.backToTop}
-                <Icon name="up" />
-              </a>
-            )}
-          </div>
-        </footer>
-      )}
+            ))}
+          </nav>
+          {site.footer.showBackToTop && (
+            <a className="footer-top" href="#top">
+              {site.footer.backToTop}
+              <Icon name="up" />
+            </a>
+          )}
+        </div>
+      </footer>
+      {!preview && <ChatLauncher />}
     </div>
   );
 }

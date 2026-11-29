@@ -59,6 +59,7 @@ const next = createRequire(import.meta.url).resolve('next/dist/bin/next');
 if (mode === 'build') {
   await run(['scripts/setup-db.mjs']);
   await run(['--max-old-space-size=1024', next, 'build', '--webpack', ...process.argv.slice(3)]);
+  await run(['scripts/check-build.mjs']);
 } else {
   // HOSTNAME is commonly a machine name supplied by the OS. Preserve legacy .env settings,
   // while APP_HOST provides an explicit bind address in both env files and hosting platforms.

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
-    "build": "node scripts/application.mjs build",
+    "build": "node scripts/build.mjs",
     "start": "node scripts/application.mjs start",
     "typecheck": "tsc --noEmit",
     "db:setup": "node --env-file=.env scripts/setup-db.mjs",
@@ -35,7 +35,6 @@
     "lucide-react": "^0.468.0",
     "mdast-util-to-string": "^4.0.0",
     "next": "^16.0.0",
-    "pdfkit": "^0.21.0",
     "pg": "^8.16.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -54,7 +53,6 @@
   "devDependencies": {
     "@playwright/test": "^1.56.1",
     "@types/node": "^24.10.0",
-    "@types/pdfkit": "^0.17.7",
     "@types/pg": "^8.15.6",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",

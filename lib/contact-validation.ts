@@ -13,6 +13,30 @@ export const contactSchema = z.object({
     .max(254)
     .transform((v) => v.toLowerCase()),
   subject: z.string().trim().min(3, 'Enter at least 3 characters.').max(160),
+  project_type: z.string().trim().max(100).optional().default(''),
+  budget: z.string().trim().max(120).optional().default(''),
+  timeline: z.string().trim().max(120).optional().default(''),
+  reference_url: z
+    .string()
+    .trim()
+    .max(2000)
+    .refine(
+      (value) =>
+        !value ||
+        (/^https?:\/\//.test(value) &&
+          !/[\\\u0000-\u0020]/.test(value) &&
+          (() => {
+            try {
+              const url = new URL(value);
+              return !url.username && !url.password;
+            } catch {
+              return false;
+            }
+          })()),
+      'Use a valid website URL.',
+    )
+    .optional()
+    .default(''),
   message: z.string().trim().min(10, 'Please include at least 10 characters.').max(5000),
 });
 export const requestUpdateSchema = z.object({

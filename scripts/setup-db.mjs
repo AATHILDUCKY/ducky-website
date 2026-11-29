@@ -1,5 +1,7 @@
+import { verifyApplicationSchema } from './check-schema.mjs';
+import { installClientInbox } from './client-data.mjs';
+import { installWorks } from './works-data.mjs';
 import pg from 'pg';
-import { installForum } from './forum-data.mjs';
 import { installReference } from './reference-data.mjs';
 import { installHomepage } from './homepage-data.mjs';
 import sharp from 'sharp';
@@ -8,8 +10,8 @@ const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 1 })
 const db = await pool.connect();
 try {
   await db.query('BEGIN');
+  await db.query("SELECT pg_advisory_xact_lock(hashtext('ducky.schema.setup'))");
   await db.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8'));
-  await installForum(db);
   const source = JSON.parse(
     await readFile(new URL('../db/source-snapshot.json', import.meta.url), 'utf8'),
   );
@@ -105,9 +107,12 @@ try {
   ]);
   await installReference(db);
   await installHomepage(db);
+  await installWorks(db);
+  await installClientInbox(db);
+  await verifyApplicationSchema(db);
   await db.query('COMMIT');
   console.log(
-    'Database ready. Profile and site configuration initialized. Existing posts preserved; no sample posts created.',
+    'Database ready: portfolio, contact briefs, guest chat, desktop sessions, and project queues verified. Existing portfolio, posts, contact data, and admin configuration preserved.',
   );
 } catch (error) {
   await db.query('ROLLBACK');

@@ -37,9 +37,9 @@ PORT=3000
 
 Use a unique admin password and keep the generated session secret. A password or username change invalidates previous sessions on restart. Changing `SITE_URL` requires rebuilding because static metadata uses that value.
 
-For each release, install dependencies and run `npm run build`, then restart `npm start`. Stop the existing application before rebuilding in the same directory because Next.js replaces `.next/`. Keep the project, production dependencies in `node_modules/`, `public/`, and the complete `.next/` build on the server. After building, `npm prune --omit=dev` can remove development-only dependencies. The old `.runtime/` release packaging is no longer used.
+After `git pull`, run `npm run build`, then restart your running application service. The build command automatically installs locked dependencies when they changed or are missing, applies database upgrades, verifies the chat/portfolio schema, and checks that the required API routes are included. No separate dependency-install or database-setup command is needed. Stop the existing application before rebuilding in the same directory because Next.js replaces `.next/`. Keep the project, production dependencies in `node_modules/`, `public/`, and the complete `.next/` build on the server. After building, `npm prune --omit=dev` can remove development-only dependencies. The old `.runtime/` release packaging is no longer used.
 
-`deploy/nginx.conf.example` includes reverse-proxy headers, gzip, static asset caching, and an 11 MB upload ceiling. Point your domain at the VPS, adapt the Nginx config, and configure HTTPS using your preferred certificate tooling. Keep the application and database ports private.
+`deploy/nginx.conf.example` includes reverse-proxy headers, gzip, static asset caching, and a 51 MB request ceiling for 50 MB project videos. Point your domain at the VPS, adapt the Nginx config, and configure HTTPS using your preferred certificate tooling. Keep the application and database ports private.
 
 For automatic restart and reboot persistence, edit **all** paths and `User` in `deploy/ducky.service.example`, including the npm executable path (`command -v npm`), then install it after building:
 
@@ -82,7 +82,6 @@ The landing page retains its saved content, configurable section order, images, 
 - **Overview:** real database counts, recent posts, and quick actions.
 - **Homepage:** a section-by-section editor for every homepage heading, paragraph, link, highlight, experience entry, tool, portrait, contact detail, and site-wide brand/navigation/footer. Add, remove, and reorder list items; hide and reorder whole sections. Preview the actual draft at desktop or mobile width before saving.
 - **Writeups:** search and filter drafts/published posts; create, edit, unpublish, or delete.
-- **Forum:** publish Markdown thoughts, images, GitHub links, and inline Instagram, YouTube, and LinkedIn posts at `/forum`. Visitors can reply without accounts; only you can post. Manage posts under **Admin → Forum** and hide or restore replies on each discussion.
 - **Writeup block editor:** Tiptap visual blocks, formatting toolbar, add-block menu, headings, lists, checklists, tables, quotes, dividers, images, block movement/removal, and undo/redo. Paste Markdown to render it automatically, or switch to Markdown source and Preview. Includes cover images, drag/drop and clipboard image upload, word count, read time, Ctrl/⌘+S, and recoverable local drafts. Explicit Save/Publish writes Markdown to PostgreSQL.
 - **Contact requests:** a private inbox with search, status filters, pagination, progress tracking, private notes, and email reply links. New request counts appear in the sidebar and overview.
 - **Profile:** update biography, portrait, contact details, toolkit, and experience entries.
@@ -107,18 +106,6 @@ The separate form on **/contact** saves the visitor’s name, email, subject, an
 Submissions use server validation, a database limit of five requests per email per 15 minutes, and a unique submission token to prevent duplicate deliveries on network retries. Extra fields, including website values sent by older tabs or browser autofill, are ignored. Success is returned only after the request is saved or a previously saved delivery is confirmed. Request text renders as plain text. Concurrent admin edits cannot silently overwrite each other. Contact submissions do not send automatic emails or notifications.
 
 `npm run build` creates the additive `contact_requests` and `contact_rate_limits` tables and indexes automatically. Existing content is preserved. The local database already has the new tables. Add contact requests to your usual database backup policy.
-
-### Forum
-
-Open **/forum**. Your existing admin login reveals **New post** and edit controls. The composer supports Markdown, server-rendered preview, pasted/dropped images, up to four attachments with image descriptions, and draft visibility. The file picker, paste, and drop support iPhone HEIC/HEIF photos, including files with an empty MIME type. Uploaded images use the shared WebP optimizer and remain strictly below 50 KB. Public Instagram posts/reels, YouTube videos/Shorts, and LinkedIn posts render inline in the feed, discussion, and preview. Paste their URL in the content or share field, or paste provider iframe code in the share field; only its recognized URL is saved, and the supplied HTML is never executed. Frames load lazily without autoplay. YouTube uses its privacy-enhanced player; Shorts use a portrait layout. GitHub and other explicit links remain lightweight cards. Every embed retains a source link for private, deleted, or embedding-disabled content. LinkedIn shortened links must be replaced with the full post URL.
-
-The forum contains posts and compact controls, with no introduction, profile sidebar, or decorative footer. Readers can like, unlike, reply, and share without an account. A signed anonymous browser cookie remembers likes, and database uniqueness prevents duplicate delivery from adding extra reactions. Publishing remains admin-only.
-
-**Top** balances freshness with capped, logarithmic like/reply signals. An indexed score and shared snapshot of up to 500 candidates keep each scrolling session stable as reactions change. Older content continues through a chronological tail. **Latest** uses chronological keyset pagination with crawlable links. Both load ten posts at a time. Search still matches all keywords and sorts by relevance. Counters update atomically instead of recounting reactions on every read. Public interactions have rate limits, and replies retain moderation and retry deduplication. See [feed ranking research and policy](docs/forum-feed-ranking.md).
-
-`/sitemap.xml` is a sitemap index, with separate static-page, blog, and forum files split into stable 10,000-post ranges. Published discussions have canonical URLs, social metadata, and discussion structured data. Search results, drafts, and editing routes are excluded from indexing. A production build applies the additive tables and indexes automatically. See [forum architecture and research](docs/forum-architecture.md) for algorithms, sources, deployment, and indexing setup.
-
-Forum posts now have stable title-based slugs, with permanent redirects for old UUID links. Clicking a comment count expands the discussion inside the feed; each comment supports nested replies with branch pagination and moderation. Sitemaps use real discussion modification dates and ETags for unchanged XML. A production build migrates existing posts automatically. See [URLs, comments, and SEO](docs/forum-urls-comments-seo.md) for the implementation and research.
 
 ### Editing the homepage
 
@@ -236,3 +223,39 @@ The supplied Playwright configuration uses installed Google Chrome, so no browse
 Public pages use Next's server rendering/ISR and cached queries; the homepage composes fresh HTML over cached database loaders to keep published writing current; fonts are served locally. Most public content has no client JavaScript beyond navigation and search/filter controls. Editor and admin code load only for the studio. There is no analytics beacon. The visual editor framework is isolated to authenticated writeup editing and is loaded on demand.
 
 Runtime budgets are configured for a 2 GB VPS, but actual memory depends on traffic, post size, image uploads, Node, and PostgreSQL. Building needs more memory than serving; build on another Linux host of the same architecture or provide swap if a heavily loaded VPS cannot build comfortably. Keep to one Node process and monitor real RSS before increasing concurrency. `/api/health` reports database connectivity without exposing credentials.
+
+### Database cleanup
+
+`npm run db:setup` (also run during production builds) removes the retired forum tables, posts, replies, likes, rate limits, snapshots, and trigger functions. Back up an existing database first with `node --env-file=.env scripts/backup.mjs`. Shared media is preserved because other content may use it. Sitemaps include public pages, published blog posts, and published portfolio projects.
+
+### Freelance portfolio
+
+The original site theme is retained. **My works** is a separate public page at `/works` with instant search, category filters, and project pages with media galleries. Services stay editable in **Admin → Homepage**; the homepage portfolio introduction links to the full works page.
+
+Use **Admin → My works → Add project** to add a title, category (including custom categories), description, result, skills, and up to eight links. Attach up to 12 images, screenshots, or videos. Images are optimized to WebP and must be under 10 MB on upload. Videos support MP4/WebM up to 50 MB per file, with byte-range playback for seeking. The first image is used as the project cover. Media descriptions and order can be changed before saving. A project can remain a private draft or be published; staged uploads remain private until saved and published.
+
+Existing homepage works are imported once during database setup. Subsequent builds do not duplicate projects or restore deleted ones. Projects and media are stored in PostgreSQL and included in normal database backups. Browser regression coverage: `node --env-file=.env node_modules/@playwright/test/cli.js test tests/works.e2e.ts`.
+
+The shop, checkout, payment endpoints, order documents, and shop/order admin pages have been removed. Existing sales records in older databases are preserved but are no longer queried by the site. Fresh installations do not create shop tables.
+
+### Chat and project enquiries
+
+`/contact` now supports project type, budget, timeline, and a reference link. Guests can open the floating chat button on any public page, enter their name/email, and return to their conversation in the same browser without an account. Contact confirmations link to the private conversation for replies.
+
+The local-only Ubuntu Electron inbox is in `desktop-local/` and is excluded from Git. Launch it with `./desktop-local/run.sh`, enter the website URL and your existing admin credentials, then manage conversations, project queues, replies, and private notes. Repeating native reminders stop when the relevant conversation is opened. API, guest-session, and notification behavior are documented in [Chat and project inbox](docs/chat-inbox.md).
+
+### Production desktop connection
+
+Ducky Desk connects to `https://aathilducky.com` over HTTPS APIs. Use the same login as the live `/admin` page. The website and desktop session endpoint share one credential validator; both read the running server's `ADMIN_USERNAME` and `ADMIN_PASSWORD`. Keep those production settings when deploying. The desktop performs a public compatibility check before sending credentials.
+
+Deploy the updated website and run `npm run build` on the server to apply the chat tables, then restart the application. Preserve the server's existing database and credentials; configure `SITE_URL=https://aathilducky.com`, `COOKIE_SECURE=true`, and the correct reverse-proxy host settings. See [production chat deployment](deploy/chat-production.md). The private `desktop-local/` folder is excluded from Git and is not uploaded to the web server.
+
+### Pull and rebuild
+
+```bash
+git pull
+npm run build
+sudo systemctl restart ducky  # if using the supplied systemd service
+```
+
+The build keeps the configured admin username/password, existing portfolio, posts, contacts, and messages. Existing contacts are imported once into the desktop inbox. Published media from older portfolio schemas is retained. Missing dependencies, migration errors, or missing required routes stop the build with an error. The local Electron folder remains excluded from Git and server builds.

@@ -4,6 +4,8 @@ import { isRemovedPageHref } from './site-navigation.mjs';
 export const sectionKeys = [
   'hero',
   'highlights',
+  'services',
+  'works',
   'about',
   'experience',
   'tools',
@@ -14,6 +16,8 @@ export type SectionKey = (typeof sectionKeys)[number];
 export const sectionLabels: Record<SectionKey, string> = {
   hero: 'Hero & portrait',
   highlights: 'Highlights',
+  services: 'Services',
+  works: 'My works',
   about: 'About introduction',
   experience: 'Experience',
   tools: 'Tools',
@@ -70,7 +74,7 @@ const section = z.object({ enabled: z.boolean() });
 const tags = z.array(text(80)).max(20);
 export const homepageSchema = z
   .object({
-    version: z.literal(3),
+    version: z.literal(4),
     branding: z.object({
       name: text(50),
       font: z.enum(brandFontIds).default('system'),
@@ -129,6 +133,44 @@ export const homepageSchema = z
             suffix: optional(30),
             label: text(180),
             context: optional(300),
+          }),
+        )
+        .max(12),
+    }),
+    services: section.extend({
+      eyebrow: text(120),
+      heading: text(240),
+      description: text(3000),
+      items: z
+        .array(
+          z.object({
+            id,
+            title: text(180),
+            description: text(2000),
+            deliverables: text(500),
+            icon: z.enum(homeIcons),
+          }),
+        )
+        .max(8),
+    }),
+    works: section.extend({
+      eyebrow: text(120),
+      heading: text(240),
+      description: text(3000),
+      items: z
+        .array(
+          z.object({
+            id,
+            title: text(180),
+            category: text(100),
+            description: text(2000),
+            outcome: text(1000),
+            stack: z.array(text(80)).max(8),
+            image: homeImage,
+            imageAlt: optional(180),
+            href: homeHref,
+            linkLabel: text(100),
+            kind: z.enum(['web', 'security', 'tooling']),
           }),
         )
         .max(12),
@@ -198,6 +240,8 @@ export const homepageSchema = z
       ['highlights.items', data.highlights.items],
       ['experience.items', data.experience.items],
       ['tools.items', data.tools.items],
+      ['services.items', data.services.items],
+      ['works.items', data.works.items],
     ];
     for (const [path, items] of lists)
       if (new Set(items.map((x) => x.id)).size !== items.length)

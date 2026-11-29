@@ -1,0 +1,385 @@
+/* Uses the existing studio palette and controls. */
+.work-editor,
+.work-admin-grid,
+.work-admin-filters {
+  box-sizing: border-box;
+}
+.app-theme {
+  .work-admin-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .work-admin-filters > label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 190px;
+    padding: 0 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  .work-admin-filters input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    font: inherit;
+    color: inherit;
+    padding: 13px 0;
+  }
+  .work-admin-filters select {
+    max-width: 100%;
+    font: inherit;
+    font-size: 14px;
+    padding: 12px 35px 12px 14px;
+    background: var(--panel);
+    color: inherit;
+    border: 1px solid var(--line);
+  }
+  .work-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+  .work-admin-card {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: inherit;
+    overflow: hidden;
+  }
+  .work-admin-card:hover {
+    border-color: var(--accent);
+  }
+  .work-admin-cover {
+    aspect-ratio: 1.75;
+    background: var(--soft, var(--panel-2));
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+  .work-admin-cover > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+  }
+  .work-admin-cover .status-badge {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+  }
+  .work-admin-card > div:last-child {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .work-admin-card .eyebrow {
+    font-size: 11px;
+  }
+  .work-admin-card h2 {
+    font-size: 23px;
+    letter-spacing: -0.035em;
+    margin: 10px 0;
+  }
+  .work-admin-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .work-admin-card small {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+  .work-admin-edit {
+    border-top: 1px solid var(--line);
+    margin-top: 20px;
+    padding-top: 15px;
+    color: var(--accent);
+    font-size: 14px;
+  }
+  .work-editor > .text-link {
+    margin-bottom: 22px;
+    display: inline-flex;
+  }
+  .work-editor-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(270px, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .work-editor-panel {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .work-panel-heading {
+    margin-bottom: 24px;
+  }
+  .work-panel-heading h2 {
+    font-size: 23px;
+    margin: 0 0 7px;
+    letter-spacing: -0.035em;
+  }
+  .work-panel-heading p,
+  .work-publish-note p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+  }
+  .work-editor label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .work-editor input:not([type='file']),
+  .work-editor textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    background: var(--canvas);
+    color: var(--text, var(--ink));
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.6;
+    border-radius: 0;
+    box-sizing: border-box;
+  }
+  .work-editor input:focus,
+  .work-editor textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .work-editor textarea {
+    resize: vertical;
+  }
+  .work-editor label small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .work-field-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+  }
+  .work-dropzone {
+    border: 1px dashed var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    padding: 30px 18px;
+    background: var(--canvas);
+  }
+  .work-dropzone > svg {
+    color: var(--accent);
+  }
+  .work-dropzone > span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .work-dropzone input[type='file'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+  }
+  .work-dropzone.is-dragging {
+    border-color: var(--accent);
+    background: var(--tint);
+  }
+  .work-editor-help {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 16px 0 22px;
+  }
+  .work-upload-progress {
+    padding-top: 18px;
+  }
+  .work-upload-progress > span {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .work-upload-progress progress {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .work-attachment {
+    display: grid;
+    grid-template-columns: 145px 1fr;
+    gap: 18px;
+    padding-block: 20px;
+    border-top: 1px solid var(--line);
+    align-items: start;
+  }
+  .work-attachment-preview img,
+  .work-attachment-preview video {
+    width: 100%;
+    max-height: 150px;
+    object-fit: contain;
+    background: var(--canvas);
+    display: block;
+  }
+  .work-attachment-name {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .work-attachment-fields {
+    min-width: 0;
+  }
+  .work-attachment-fields label {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .work-attachment-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .work-remove-link {
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    background: transparent;
+    border: 0;
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    padding: 6px;
+    cursor: pointer;
+  }
+  .work-link-fields {
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .work-publish-note > svg {
+    color: var(--accent);
+  }
+  .work-publish-note h3 {
+    font-size: 23px;
+  }
+  .work-publish-note .text-link {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .work-save-bar {
+    position: sticky;
+    bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    justify-content: space-between;
+    padding: 18px 22px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 35px #0002;
+    z-index: 5;
+  }
+  .work-save-bar > p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .work-save-bar > div {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .work-save-bar .work-form-error {
+    color: var(--color-danger, #d15a45);
+  }
+  .work-save-bar .work-form-success {
+    color: var(--accent);
+  }
+  .work-delete {
+    color: var(--muted);
+    border: 0;
+    background: transparent;
+    padding: 20px 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+  }
+}
+@media (max-width: 1100px) {
+  .app-theme {
+    .work-admin-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .work-editor-columns {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+@media (max-width: 620px) {
+  .app-theme {
+    .work-admin-grid {
+      grid-template-columns: 1fr;
+    }
+    .work-editor-panel {
+      padding: 20px;
+    }
+    .work-field-row {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .work-attachment {
+      grid-template-columns: 1fr;
+    }
+    .work-attachment-preview {
+      max-width: 220px;
+    }
+    .work-save-bar {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 16px;
+    }
+    .work-save-bar > div .button {
+      flex: 1;
+      padding-inline: 13px;
+    }
+    .work-admin-filters select {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}

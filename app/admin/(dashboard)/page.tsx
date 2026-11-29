@@ -29,7 +29,7 @@ export default async function Dashboard() {
             Hey, {profile.name.split(' ')[0]}
             <span className="accent">.</span> <span className="heading-spark">✳</span>
           </h1>
-          <p>A fresh thought or field note. What will you share today?</p>
+          <p>Your portfolio, services, and client enquiries. Keep your next project moving.</p>
         </div>
         <div className="dashboard-heading-actions">
           <InboxRefresh />
@@ -40,11 +40,35 @@ export default async function Dashboard() {
       </div>
       <Link className="homepage-quick-link" href="/admin/homepage">
         <span>
-          <strong>Make your homepage yours.</strong>
-          <small>Edit every section, adjust the layout, and preview before saving.</small>
+          <strong>Keep your portfolio ready for your next client.</strong>
+          <small>
+            Update your introduction, services, and project examples. Preview before saving.
+          </small>
         </span>
         <span>
           Edit homepage <ArrowUpRight size={17} />
+        </span>
+      </Link>
+      <Link className="homepage-quick-link" href="/admin/works">
+        <span>
+          <strong>My works</strong>
+          <small>
+            Add projects, organize categories, and upload images, screenshots, or videos.
+          </small>
+        </span>
+        <span>
+          Manage works <ArrowUpRight size={17} />
+        </span>
+      </Link>
+      <Link className="homepage-quick-link" href="/admin/homepage?section=services">
+        <span>
+          <strong>Your freelance services</strong>
+          <small>
+            Web development, AI agents, security, and video editing. Add more as you grow.
+          </small>
+        </span>
+        <span>
+          Edit services <ArrowUpRight size={17} />
         </span>
       </Link>
       <Link className="contact-inbox-shortcut" href="/admin/requests">

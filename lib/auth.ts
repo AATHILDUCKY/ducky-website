@@ -1,14 +1,10 @@
 import 'server-only';
 import { cookies } from 'next/headers';
-import { createHmac, timingSafeEqual, createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
+import { secureEqual } from './admin-credentials';
+export { secureEqual } from './admin-credentials';
 import { redirect } from 'next/navigation';
 const cookieName = 'ducky_session';
-export function secureEqual(a: string, b: string) {
-  return timingSafeEqual(
-    createHash('sha256').update(a).digest(),
-    createHash('sha256').update(b).digest(),
-  );
-}
 function sign(value: string) {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.length < 32)

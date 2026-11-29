@@ -1,11 +1,12 @@
 'use server';
 import { z } from 'zod';
+import { adminCredentialsMatch } from '@/lib/admin-credentials';
 import { articleAuthorSchema, postSchema, socialLinksSchema } from '@/lib/validation';
 import { createHash } from 'node:crypto';
 import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { pool } from '@/lib/db';
-import { clearSession, requireAdmin, secureEqual, setSession } from '@/lib/auth';
+import { clearSession, requireAdmin, setSession } from '@/lib/auth';
 import { normalizeMarkdownFences } from '@/lib/markdown-tools';
 import type { Profile } from '@/lib/types';
 export type ActionResult = { error?: string; success?: boolean; id?: string };
@@ -25,17 +26,7 @@ export async function login(_previous: ActionResult, form: FormData): Promise<Ac
     return { error: 'Too many sign-in attempts. Please try again in 15 minutes.' };
   const username = String(form.get('username') || '');
   const password = String(form.get('password') || '');
-  if (
-    username.length > 200 ||
-    password.length > 500 ||
-    !process.env.ADMIN_PASSWORD ||
-    !process.env.ADMIN_USERNAME
-  )
-    return { error: 'Unable to sign in. Check your credentials.' };
-  if (
-    !secureEqual(username, process.env.ADMIN_USERNAME) ||
-    !secureEqual(password, process.env.ADMIN_PASSWORD)
-  )
+  if (!adminCredentialsMatch(username, password))
     return { error: 'That username or password isn’t right. Please try again.' };
   await pool.query('DELETE FROM login_attempts WHERE key=$1', [key]);
   await setSession();

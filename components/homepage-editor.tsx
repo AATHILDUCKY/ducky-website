@@ -60,6 +60,8 @@ type Panel = 'layout' | 'branding' | 'footer' | SectionKey;
 const sectionIcons = {
   hero: UserRound,
   highlights: BarChart3,
+  services: BriefcaseBusiness,
+  works: LayoutTemplate,
   about: UserRound,
   experience: BriefcaseBusiness,
   tools: Code2,
@@ -70,6 +72,8 @@ const descriptions: Record<Panel, string> = {
   layout: 'Choose what appears and put the sections in the order you want.',
   branding: 'Your logo, brand lettering, and navigation across the website.',
   hero: 'The first words, buttons, and portrait visitors see.',
+  services: 'Explain what clients can hire you for. Add services as your offering grows.',
+  works: 'Show real projects with context, images, skills, and a working link.',
   highlights: 'The numbers and achievements just below your introduction.',
   about: 'A short introduction to the person behind the work.',
   experience: 'Roles, dates, companies, and what you did along the way.',
@@ -984,6 +988,47 @@ export function HomepageEditor({
               ),
               12,
             )}
+          </>
+        );
+      case 'services':
+        return (
+          <>
+            {headingFields('services')}
+            {field('services.description', 'Services introduction', { area: true })}
+            {repeat(
+              'services.items',
+              'Service',
+              {
+                title: 'New service',
+                description: 'Explain the problem you can help a client solve.',
+                deliverables: 'Describe what you deliver.',
+                icon: 'code',
+              },
+              (path) => (
+                <>
+                  {field(path + '.title', 'Service name')}
+                  {field(path + '.description', 'Service description', { area: true })}
+                  {field(path + '.deliverables', 'What is included')}
+                  {iconField(path + '.icon')}
+                </>
+              ),
+              8,
+            )}
+          </>
+        );
+      case 'works':
+        return (
+          <>
+            {headingFields('works')}
+            {field('works.description', 'Portfolio introduction', { area: true })}
+            <div className="homepage-context-note">
+              Projects now have their own dedicated workspace. Add categories, links, images,
+              screenshots, and videos in <Link href="/admin/works">My works</Link>. This section
+              introduces the portfolio and links to the separate works page.
+            </div>
+            <Link className="button button-dark" href="/admin/works">
+              Manage my works
+            </Link>
           </>
         );
       case 'about':

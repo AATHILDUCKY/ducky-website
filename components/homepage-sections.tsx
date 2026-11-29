@@ -212,11 +212,6 @@ export function HomepageSections({
                       </p>
                       <LearningNote label={s.learningLabel} text={s.learningText} />
                       <div className="hero-actions flex flex-wrap items-center gap-3">
-                        {!s.buttons.some((button) => button.href === '/shop') && (
-                          <a className="button button-primary" href="/shop">
-                            Visit the shop
-                          </a>
-                        )}
                         {s.buttons.map((button) => (
                           <a
                             key={button.id}
@@ -253,7 +248,7 @@ export function HomepageSections({
                         <div className="signature-stage">
                           <div className="signature-orbit" aria-hidden="true" />
                           <span className="visual-code visual-code-top" aria-hidden="true">
-                            &lt;curiosity /&gt;
+                            &lt;build /&gt;
                           </span>
                           <img
                             className="signature-avatar"
@@ -265,10 +260,10 @@ export function HomepageSections({
                             decoding="async"
                           />
                           <span className="visual-sticker">
-                            <ShieldCheck size={17} aria-hidden="true" /> HACK WITH PURPOSE.
+                            <ShieldCheck size={17} aria-hidden="true" /> BUILD WITH PURPOSE.
                           </span>
                           <span className="visual-code visual-code-bottom" aria-hidden="true">
-                            01 — ALWAYS EXPLORING
+                            IDEAS INTO USEFUL WORK
                           </span>
                         </div>
                         <ul className="profile-tags" aria-label="Professional focus">
@@ -304,25 +299,25 @@ export function HomepageSections({
                   </div>
                   <div className="discipline-strip" aria-label="Areas of focus">
                     <span>
-                      <ShieldCheck size={17} aria-hidden="true" /> ETHICAL HACKING
+                      <Code2 size={17} aria-hidden="true" /> WEB DEVELOPMENT
                     </span>
                     <span className="strip-star" aria-hidden="true">
                       ✳
                     </span>
                     <span>
-                      <Terminal size={17} aria-hidden="true" /> SECURITY RESEARCH
+                      <Terminal size={17} aria-hidden="true" /> AI AGENTS
                     </span>
                     <span className="strip-star" aria-hidden="true">
                       ✳
                     </span>
                     <span>
-                      <Code2 size={17} aria-hidden="true" /> BUILDING TOOLS
+                      <ShieldCheck size={17} aria-hidden="true" /> SECURITY
                     </span>
                     <span className="strip-star" aria-hidden="true">
                       ✳
                     </span>
                     <span>
-                      <AudioLines size={17} aria-hidden="true" /> CREATING CONTENT
+                      <AudioLines size={17} aria-hidden="true" /> VIDEO EDITING
                     </span>
                   </div>
                 </section>
@@ -430,15 +425,15 @@ export function HomepageSections({
                         <Sparkles size={14} aria-hidden="true" /> THE CREATOR SIDE
                       </span>
                       <h3>
-                        Knowledge is better<span>when it’s shared.</span>
+                        Your story deserves<span>a thoughtful edit.</span>
                       </h3>
                       <p>
-                        I turn what I learn about security and technology into approachable content.
-                        The discoveries, the process, and the lessons along the way.
+                        I edit videos with my own custom workflow, turning footage and ideas into
+                        clear, engaging content for your audience.
                       </p>
                     </div>
-                    <a href={data.writeups.link.href} className="creator-link">
-                      Explore my content <ArrowUpRight size={20} aria-hidden="true" />
+                    <a href="/contact" className="creator-link">
+                      Discuss a video <ArrowUpRight size={20} aria-hidden="true" />
                     </a>
                   </div>
                   <LearningNote label={data.hero.learningLabel} text={data.hero.learningText} />
@@ -525,6 +520,84 @@ export function HomepageSections({
                         </div>
                       </article>
                     ))}
+                  </div>
+                </section>
+              );
+            }
+            case 'services': {
+              const s = data.services;
+              return (
+                <section
+                  key={key}
+                  id="services"
+                  className="section home-tools-overview"
+                  data-home-section={key}
+                  aria-labelledby="home-services-heading"
+                >
+                  <div className="container">
+                    <div className="section-header">
+                      <div>
+                        <SectionLabel text={s.eyebrow} icon="briefcase" />
+                        <h2 className="section-title editorial-heading" id="home-services-heading">
+                          <Headline text={s.heading} />
+                        </h2>
+                        <p className="section-description">
+                          <HomeText text={s.description} />
+                        </p>
+                      </div>
+                    </div>
+                    <div className="home-tools-grid">
+                      {s.items.map((item) => (
+                        <a className="home-tool-link" href="/contact" key={item.id}>
+                          <div className="home-tool-topline">
+                            <span className="expertise-icon">
+                              <Icon name={item.icon} />
+                            </span>
+                          </div>
+                          <div className="home-tool-copy">
+                            <h3>{item.title}</h3>
+                            <p>
+                              <HomeText text={item.description} />
+                            </p>
+                            <p>
+                              <HomeText text={item.deliverables} />
+                            </p>
+                          </div>
+                          <span className="home-tool-action">
+                            Discuss your project <ArrowUpRight size={19} aria-hidden="true" />
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              );
+            }
+            case 'works': {
+              const s = data.works;
+              return (
+                <section
+                  key={key}
+                  id="my-works"
+                  className="section home-tools-overview"
+                  data-home-section={key}
+                  aria-labelledby="home-works-heading"
+                >
+                  <div className="container">
+                    <div className="section-header">
+                      <div>
+                        <SectionLabel text={s.eyebrow} icon="code" />
+                        <h2 className="section-title editorial-heading" id="home-works-heading">
+                          <Headline text={s.heading} />
+                        </h2>
+                        <p className="section-description">
+                          <HomeText text={s.description} />
+                        </p>
+                      </div>
+                      <a className="button" href="/works">
+                        Explore my works <ArrowUpRight size={19} aria-hidden="true" />
+                      </a>
+                    </div>
                   </div>
                 </section>
               );

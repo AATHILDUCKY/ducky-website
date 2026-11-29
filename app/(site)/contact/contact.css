@@ -118,3 +118,22 @@ html[data-theme='light'] .reference-site {
     }
   }
 }
+
+html[data-theme='light'] .reference-site.public-site[data-page='contact'] .contact-field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border-hover);
+  background: var(--color-surface-raised);
+  color: var(--color-heading);
+  font: inherit;
+  font-size: 16px;
+  min-height: 52px;
+}
+.contact-chat-followup {
+  display: block;
+  padding: 14px 0;
+  color: var(--accent);
+  font-size: 15px;
+}

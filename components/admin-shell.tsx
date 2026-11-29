@@ -4,8 +4,6 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import {
   Inbox,
-  ShoppingBag,
-  ClipboardList,
   LayoutDashboard,
   PanelsTopLeft,
   FileText,
@@ -18,7 +16,6 @@ import {
   Plus,
   Feather,
   Share2,
-  MessagesSquare,
 } from 'lucide-react';
 import { SiteBrand } from './site-brand';
 import type { HomepageSite } from '@/lib/homepage-schema';
@@ -39,10 +36,8 @@ export function AdminShell({
   const links = [
     ['/admin', 'Overview', LayoutDashboard],
     ['/admin/homepage', 'Homepage', PanelsTopLeft],
+    ['/admin/works', 'My works', FileText],
     ['/admin/posts', 'Writeups', FileText],
-    ['/admin/forum', 'Forum', MessagesSquare],
-    ['/admin/shop', 'Products & shop', ShoppingBag],
-    ['/admin/orders', 'Orders', ClipboardList],
     ['/admin/requests', 'Contact requests', Inbox],
     ['/admin/profile', 'My profile', UserRound],
     ['/admin/socials', 'Social links', Share2],
