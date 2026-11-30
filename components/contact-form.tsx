@@ -26,8 +26,9 @@ export function ContactForm() {
         <span className="eyebrow">LET’S CONNECT</span>
         <h2 id="contact-request-title">Tell me about your project.</h2>
         <p>
-          Tell me what you need: a website, an AI agent, a security review, or a video edit. Include
-          your goals, timeline, and budget if you have one.
+          Have a website to build, a task to automate, or a custom AI workflow in mind? Tell me the
+          result you want, the tools you use, and your timeline. Security reviews and video editing
+          projects are welcome too.
         </p>
         <span className="contact-privacy">Your message is shared privately with Aathil.</span>
       </div>
@@ -57,7 +58,7 @@ export function ContactForm() {
                   onChange={(e) => setValues({ ...values, [field]: e.target.value })}
                   aria-invalid={!!state.errors?.[field]}
                   aria-describedby={state.errors?.[field] ? `${field}-error` : undefined}
-                  placeholder="What would you like to create or improve? Share your goals, timeline, and any useful links…"
+                  placeholder="What would you like to build, automate, or improve? Share the task, tools you use, expected result, timeline, and useful links…"
                 />
               ) : (
                 <input
@@ -87,7 +88,9 @@ export function ContactForm() {
               <option value="">Choose a service (optional)</option>
               {[
                 'Web development',
-                'AI agents & automation',
+                'Custom AI agents',
+                'Automation scripts & workflows',
+                'Custom agentic skills',
                 'Security review',
                 'Video editing',
                 'Something else',

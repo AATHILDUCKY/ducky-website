@@ -30,10 +30,17 @@ test('freelance content keeps the original renderer and makes services and work 
   const refreshed = landingHomepage(saved);
   assert.equal(refreshed.hero.heading, 'Good ideas deserve');
   assert.equal(refreshed.hero.accentHeading, 'great execution.');
-  assert.equal(refreshed.services.items.length, 4);
+  assert.equal(refreshed.services.items.length, 6);
   assert.deepEqual(
     refreshed.services.items.map((item) => item.title),
-    ['Websites & web apps', 'AI agents & automation', 'Web & API security', 'Video editing'],
+    [
+      'Websites & web apps',
+      'Custom AI agents',
+      'Automation scripts & workflows',
+      'Custom agentic skills',
+      'Web & API security',
+      'Video editing',
+    ],
   );
   assert.ok(refreshed.order.includes('works'));
   assert.equal(homepageSchema.safeParse(refreshed).success, true);
@@ -64,11 +71,50 @@ test('the saved journal introduction with an empty headline receives freelance c
   data.hero.heading = '';
   data.hero.eyebrow = 'A PERSONAL LEARNING JOURNAL';
   data.hero.accentHeading = 'Security Engineer.';
-  const migrated = homepageSchema.parse(upgradeHomepage(data));
+  const migrated = homepageSchema.parse(upgradeHomepage({ ...data, version: 4 }));
   assert.equal(migrated.hero.heading, 'Good ideas deserve');
   assert.equal(migrated.hero.buttons[0].href, '/contact');
   assert.ok(migrated.hero.description.includes('AI agents'));
   assert.deepEqual(upgradeHomepage(migrated), migrated);
+});
+test('saved freelance pages gain automation offers once without changing their theme or custom copy', () => {
+  const legacy = { ...defaults(), version: 4 };
+  legacy.services.items = legacy.services.items.filter(
+    (item) => !['service-automation', 'service-agent-skills'].includes(item.id),
+  );
+  legacy.hero.description = 'My custom introduction.';
+  legacy.services.items.find((item) => item.id === 'service-ai')!.description =
+    'My custom AI offer.';
+  legacy.services.enabled = false;
+  const before = structuredClone(legacy);
+  const migrated = homepageSchema.parse(upgradeHomepage(legacy));
+  assert.equal(migrated.services.items.length, 6);
+  assert.equal(migrated.hero.description, legacy.hero.description);
+  assert.equal(
+    migrated.services.items.find((item) => item.id === 'service-ai')!.description,
+    'My custom AI offer.',
+  );
+  assert.equal(migrated.services.enabled, false);
+  assert.deepEqual(migrated.branding, legacy.branding);
+  assert.deepEqual(migrated.order, legacy.order);
+  assert.deepEqual(legacy, before);
+  migrated.services.items = migrated.services.items.filter(
+    (item) => item.id !== 'service-agent-skills',
+  );
+  migrated.services.description = 'An introduction edited after the update.';
+  assert.deepEqual(upgradeHomepage(migrated), migrated);
+});
+test('automation upgrade respects the service editor capacity and retains custom offerings', () => {
+  const legacy = { ...defaults(), version: 4 };
+  legacy.services.items = Array.from({ length: 8 }, (_, i) => ({
+    id: 'custom-service-' + i,
+    title: 'My service ' + i,
+    description: 'A custom offering.',
+    deliverables: 'A custom deliverable.',
+    icon: 'code' as const,
+  }));
+  const migrated = homepageSchema.parse(upgradeHomepage(legacy));
+  assert.deepEqual(migrated.services.items, legacy.services.items);
 });
 test('landing art direction preserves custom copy, branding, links, order, and hidden sections', () => {
   const saved = defaults();
@@ -92,7 +138,7 @@ test('homepage defaults preserve profile content without retired sections or nav
   assert.equal(data.hero.portrait.src, profile.portrait);
   assert.equal(data.contact.email, profile.email);
   assert.equal(data.experience.items[0].description, profile.experience[0].description);
-  assert.equal(data.version, 4);
+  assert.equal(data.version, 5);
   assert.equal(data.order.length, 9);
   assert.ok(!('projects' in data));
   assert.ok(!('freelance' in data));
@@ -255,7 +301,7 @@ test('version 2 migration removes retired pages and preserves unrelated custom c
   };
   const before = structuredClone(legacy);
   const migrated = homepageSchema.parse(upgradeHomepage(legacy));
-  assert.equal(migrated.version, 4);
+  assert.equal(migrated.version, 5);
   assert.equal(migrated.branding.name, 'My custom brand');
   assert.equal(migrated.hero.heading, 'My custom introduction');
   assert.deepEqual(migrated.order, current.order);
@@ -283,7 +329,9 @@ test('portfolio rendering retains existing theme classes and excludes retired sh
   assert.ok(html.includes('data-home-section="services"'));
   assert.ok(!html.includes('freelance-home'));
   assert.ok(!html.includes('href="/shop'));
-  assert.ok(html.includes('AI agents &amp; automation'));
+  assert.ok(html.includes('Custom AI agents'));
+  assert.ok(html.includes('Automation scripts &amp; workflows'));
+  assert.ok(html.includes('Custom agentic skills'));
   assert.ok(html.includes('Video editing'));
   data.works.enabled = false;
   assert.ok(

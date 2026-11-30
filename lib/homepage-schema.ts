@@ -74,7 +74,7 @@ const section = z.object({ enabled: z.boolean() });
 const tags = z.array(text(80)).max(20);
 export const homepageSchema = z
   .object({
-    version: z.literal(4),
+    version: z.literal(5),
     branding: z.object({
       name: text(50),
       font: z.enum(brandFontIds).default('system'),

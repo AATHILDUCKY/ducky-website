@@ -5,7 +5,7 @@ import { PageAd } from '@/components/page-ad';
 export const metadata = {
   title: 'Contact',
   description:
-    'Start a freelance project with Aathil Ahamed: web development, custom AI agents, application security, and video editing.',
+    'Start a project with Aathil: web development, custom AI agents, automation scripts, reusable agentic skills, application security, and video editing.',
   alternates: { canonical: '/contact' },
 };
 export default function Page() {

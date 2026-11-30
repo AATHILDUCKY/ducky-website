@@ -5,9 +5,9 @@ import { profileSocialLinks } from '@/lib/social-links';
 // Compose fresh HTML after publishing while keeping the small PostgreSQL loaders cached.
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: { absolute: 'Aathil Ducky — Freelance Web Developer, AI Agents & Security' },
+  title: { absolute: 'Aathil Ducky — Web Development, AI Agents & Automation' },
   description:
-    'Freelance web development, custom AI agents, application security, and video editing by Aathil Ducky. Explore my work and tell me about your next project.',
+    'Custom AI agents, automation scripts, reusable agentic skills, websites, security reviews, and video editing by freelance developer Aathil Ducky.',
   alternates: { canonical: '/' },
   icons: { icon: '/brand/aathil-ducky-icon.webp', apple: '/brand/aathil-ducky-icon.webp' },
 };
