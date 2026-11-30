@@ -203,7 +203,10 @@ export function GuestChat() {
     }
   }
   return (
-    <section className="guest-chat" aria-labelledby="chat-title">
+    <section
+      className={'guest-chat' + (visitor && threads.length ? ' has-session' : '')}
+      aria-labelledby="chat-title"
+    >
       <header className="chat-heading">
         <div>
           <span className="eyebrow">LET’S TALK</span>
