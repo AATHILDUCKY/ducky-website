@@ -1,6 +1,7 @@
 /** Check new feature tables before a deployment is allowed to report success. */
 export async function verifyApplicationSchema(db) {
   const expected = {
+    admin_labels: ['kind', 'key', 'label'],
     contact_requests: ['project_type', 'budget', 'timeline', 'reference_url'],
     portfolio_works: ['id', 'status', 'links'],
     portfolio_assets: ['work_id', 'ready', 'data'],

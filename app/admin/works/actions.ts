@@ -7,6 +7,7 @@ import { pool } from '@/lib/db';
 import { getWork } from '@/lib/works';
 import { workSchema } from '@/lib/works-validation';
 import { z } from 'zod';
+import { rememberLabels } from '@/lib/admin-labels';
 export async function createWork() {
   await requireAdmin();
   const id = randomUUID();
@@ -47,6 +48,8 @@ export async function saveWork(raw: unknown) {
       await db.query('ROLLBACK');
       return { error: 'An attachment is missing. Reload the project and try again.' };
     }
+    [data.category] = await rememberLabels(db, 'category', [data.category]);
+    data.skills = await rememberLabels(db, 'tag', data.skills);
     await db.query('DELETE FROM portfolio_assets WHERE work_id=$1 AND NOT(id=ANY($2::uuid[]))', [
       data.id,
       ids,
@@ -83,6 +86,7 @@ export async function saveWork(raw: unknown) {
   revalidatePath('/works');
   revalidatePath('/works/' + data.id);
   revalidatePath('/admin/works');
+  revalidatePath('/admin', 'layout');
   return { success: true, work: await getWork(data.id, true) };
 }
 export async function deleteWork(id: string) {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { labelSchema, labelListSchema } from './label-validation';
 export const slugSchema = z
   .string()
   .min(1)
@@ -10,8 +11,8 @@ export const postSchema = z.object({
   slug: slugSchema,
   excerpt: z.string().trim().min(10).max(320),
   content: z.string().min(10).max(200000),
-  category: z.string().trim().min(1).max(50),
-  tags: z.array(z.string().trim().min(1).max(40)).max(12),
+  category: labelSchema(50),
+  tags: labelListSchema(40, 12),
   status: z.enum(['draft', 'published']),
   seo_title: z.string().max(70),
   seo_description: z.string().max(170),

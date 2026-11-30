@@ -20,6 +20,8 @@ import {
 import { Markdown } from './markdown';
 import { savePost } from '@/app/admin/actions';
 import type { Post } from '@/lib/types';
+import type { LabelLibrary } from '@/lib/admin-labels';
+import { ReusableCategory, TagInput, type TagInputHandle } from './label-input';
 const VisualEditor = dynamic(() => import('./block-editor'), {
   ssr: false,
   loading: () => <div className="block-editor-loading">Preparing your writing space…</div>,
@@ -38,7 +40,15 @@ const blank = {
   cover_id: '',
 };
 type Draft = typeof blank;
-export function PostEditor({ post, baseUrl }: { post?: Post; baseUrl: string }) {
+export function PostEditor({
+  post,
+  baseUrl,
+  library,
+}: {
+  post?: Post;
+  baseUrl: string;
+  library: LabelLibrary;
+}) {
   const initial: Draft = post ? { ...blank, ...post, cover_id: post.cover_id || '' } : blank;
   const [data, setData] = useState<Draft>(initial);
   const [mode, setMode] = useState<'visual' | 'markdown' | 'preview'>('visual');
@@ -51,6 +61,7 @@ export function PostEditor({ post, baseUrl }: { post?: Post; baseUrl: string }) 
   const [ready, setReady] = useState(false);
   const [localSaved, setLocalSaved] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const tagInput = useRef<TagInputHandle>(null);
   const visualEditor = useRef<BlockEditorHandle | null>(null);
   const inlineUpload = useRef<HTMLInputElement>(null);
   const coverUpload = useRef<HTMLInputElement>(null);
@@ -118,15 +129,23 @@ export function PostEditor({ post, baseUrl }: { post?: Post; baseUrl: string }) 
   const save = useCallback(
     (status: 'draft' | 'published') => {
       if (pending || uploading) return;
+      const committedTags = tagInput.current?.commit();
+      if (committedTags === null) return;
       setError('');
       setSaved(false);
       start(async () => {
         try {
-          const r = await savePost({ ...data, status });
+          const r = await savePost({ ...data, tags: committedTags ?? data.tags, status });
           if (r.error) setError(r.error);
           else {
             setSaved(true);
-            setData((d) => ({ ...d, id: r.id!, status }));
+            setData((d) => ({
+              ...d,
+              id: r.id!,
+              status,
+              category: r.category ?? d.category,
+              tags: r.tags ?? committedTags ?? d.tags,
+            }));
             try {
               localStorage.removeItem(key);
             } catch {}
@@ -399,40 +418,22 @@ export function PostEditor({ post, baseUrl }: { post?: Post; baseUrl: string }) 
                 Keep it short, clear, and descriptive. Changing a published URL breaks old links.
               </small>
             </label>
-            <label>
-              Category
-              <input
-                value={data.category}
-                onChange={(e) => update('category', e.target.value)}
-                placeholder="e.g. Security research"
-                aria-label="Category"
-                list="post-categories"
-                maxLength={50}
-              />
-              <datalist id="post-categories">
-                <option value="Security research" />
-                <option value="Projects" />
-                <option value="Development" />
-                <option value="Notes" />
-                <option value="Personal" />
-              </datalist>
-              <small>Choose Security research to include this post on the Research page.</small>
-            </label>
-            <label>
-              Tags
-              <input
-                value={data.tags.join(', ')}
-                onChange={(e) =>
-                  update(
-                    'tags',
-                    e.target.value.split(',').map((s) => s.trimStart()),
-                  )
-                }
-                onBlur={() => update('tags', data.tags.map((s) => s.trim()).filter(Boolean))}
-                placeholder="security, projects, learning"
-              />
-              <small>Separate with commas.</small>
-            </label>
+            <ReusableCategory
+              value={data.category}
+              onChange={(value) => update('category', value)}
+              options={library.categories}
+              maxLength={50}
+              hint="Choose a saved category or create one. Security research also appears on the Research page."
+            />
+            <TagInput
+              ref={tagInput}
+              label="Tags"
+              value={data.tags}
+              onChange={(value) => update('tags', value)}
+              suggestions={library.tags}
+              maxTags={12}
+              maxLength={40}
+            />
           </section>
           <section className="editor-settings-panel">
             <h3>

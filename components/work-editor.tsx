@@ -14,12 +14,19 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { saveWork, deleteWork } from '@/app/admin/works/actions';
-import { workCategories } from '@/lib/works-categories';
+import { ReusableCategory, TagInput, type TagInputHandle } from './label-input';
+import type { LabelLibrary } from '@/lib/admin-labels';
 import type { PortfolioWork, WorkAsset } from '@/lib/works-types';
 import { IMAGE_ACCEPT } from '@/lib/image-upload';
-export function WorkEditor({ initial }: { initial: PortfolioWork }) {
-  const [work, setWork] = useState(initial),
-    [skills, setSkills] = useState(initial.skills.join(', '));
+export function WorkEditor({
+  initial,
+  library,
+}: {
+  initial: PortfolioWork;
+  library: LabelLibrary;
+}) {
+  const [work, setWork] = useState(initial);
+  const tagInput = useRef<TagInputHandle>(null);
   const [dirty, setDirty] = useState(false),
     [message, setMessage] = useState(''),
     [error, setError] = useState('');
@@ -44,6 +51,8 @@ export function WorkEditor({ initial }: { initial: PortfolioWork }) {
   }
   async function persist(status: 'draft' | 'published') {
     if (uploadLock.current || pending) return;
+    const committedTags = tagInput.current?.commit();
+    if (committedTags === null) return;
     setError('');
     setMessage('');
     startTransition(async () => {
@@ -53,14 +62,7 @@ export function WorkEditor({ initial }: { initial: PortfolioWork }) {
         links: work.links
           .filter((link) => link.label.trim() || link.url.trim())
           .map((link) => ({ ...link, label: link.label.trim() || 'View project' })),
-        skills: Array.from(
-          new Set(
-            skills
-              .split(',')
-              .map((s) => s.trim())
-              .filter(Boolean),
-          ),
-        ),
+        skills: committedTags ?? work.skills,
         assets: work.assets.map(({ id, alt }) => ({ id, alt })),
         revision: work.updated_at,
       });
@@ -70,7 +72,6 @@ export function WorkEditor({ initial }: { initial: PortfolioWork }) {
       }
       if (result.work) {
         setWork(result.work);
-        setSkills(result.work.skills.join(', '));
         setDirty(false);
         setMessage(status === 'published' ? 'Your project is published.' : 'Your draft is saved.');
       }
@@ -177,24 +178,11 @@ export function WorkEditor({ initial }: { initial: PortfolioWork }) {
                 />
               </label>
               <div className="work-field-row">
-                <label>
-                  Category
-                  <input
-                    name="category"
-                    list="work-categories"
-                    value={work.category}
-                    onChange={(e) => change({ category: e.target.value })}
-                    maxLength={100}
-                    required
-                    placeholder="Choose or type a category"
-                  />
-                  <datalist id="work-categories">
-                    {workCategories.map((category) => (
-                      <option key={category} value={category} />
-                    ))}
-                  </datalist>
-                  <small>Choose a suggestion or type your own.</small>
-                </label>
+                <ReusableCategory
+                  value={work.category}
+                  onChange={(category) => change({ category })}
+                  options={library.categories}
+                />
                 <label>
                   Display order
                   <input
@@ -232,19 +220,16 @@ export function WorkEditor({ initial }: { initial: PortfolioWork }) {
                 />
                 <small>Optional. Use real outcomes, without needing numbers.</small>
               </label>
-              <label>
-                Skills & tools
-                <input
-                  value={skills}
-                  onChange={(e) => {
-                    setSkills(e.target.value);
-                    setDirty(true);
-                  }}
-                  placeholder="Next.js, React, AI agents…"
-                  maxLength={1300}
-                />
-                <small>Separate with commas. These are searchable on your works page.</small>
-              </label>
+              <TagInput
+                ref={tagInput}
+                label="Skills & tools"
+                value={work.skills}
+                onChange={(skills) => change({ skills })}
+                suggestions={library.tags}
+                maxTags={16}
+                maxLength={80}
+                placeholder="Type a tag: SEO, CMS, AI video editing…"
+              />
             </section>
             <section className="work-editor-panel">
               <div className="work-panel-heading">

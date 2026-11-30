@@ -1,6 +1,7 @@
 import { verifyApplicationSchema } from './check-schema.mjs';
 import { installClientInbox } from './client-data.mjs';
 import { installWorks } from './works-data.mjs';
+import { installLabels } from './labels-data.mjs';
 import pg from 'pg';
 import { installReference } from './reference-data.mjs';
 import { installHomepage } from './homepage-data.mjs';
@@ -108,6 +109,7 @@ try {
   await installReference(db);
   await installHomepage(db);
   await installWorks(db);
+  await installLabels(db);
   await installClientInbox(db);
   await verifyApplicationSchema(db);
   await db.query('COMMIT');

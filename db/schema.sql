@@ -115,6 +115,13 @@ CREATE TABLE IF NOT EXISTS chat_visitors (
  token_hash text NOT NULL UNIQUE, expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS chat_visitors_expiry_idx ON chat_visitors(expires_at);
+CREATE TABLE IF NOT EXISTS admin_labels (
+ kind text NOT NULL CHECK(kind IN ('category','tag')),
+ key text NOT NULL CHECK(length(key) BETWEEN 1 AND 200),
+ label text NOT NULL CHECK(length(label) BETWEEN 1 AND 100),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(kind,key)
+);
 CREATE TABLE IF NOT EXISTS client_threads (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  visitor_id uuid REFERENCES chat_visitors(id) ON DELETE SET NULL,

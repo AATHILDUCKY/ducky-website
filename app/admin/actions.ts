@@ -8,8 +8,15 @@ import { redirect } from 'next/navigation';
 import { pool } from '@/lib/db';
 import { clearSession, requireAdmin, setSession } from '@/lib/auth';
 import { normalizeMarkdownFences } from '@/lib/markdown-tools';
+import { rememberLabels } from '@/lib/admin-labels';
 import type { Profile } from '@/lib/types';
-export type ActionResult = { error?: string; success?: boolean; id?: string };
+export type ActionResult = {
+  error?: string;
+  success?: boolean;
+  id?: string;
+  category?: string;
+  tags?: string[];
+};
 function invalidate() {
   updateTag('content');
   revalidatePath('/', 'layout');
@@ -43,14 +50,21 @@ export async function savePost(raw: unknown): Promise<ActionResult> {
     return { error: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(' ') };
   const p = parsed.data;
   p.content = normalizeMarkdownFences(p.content);
+  const db = await pool.connect();
   try {
+    await db.query('BEGIN');
     if (p.cover_id) {
-      const cover = await pool.query('SELECT id FROM media WHERE id=$1', [p.cover_id]);
-      if (!cover.rowCount) return { error: 'The cover image could not be found. Upload it again.' };
+      const cover = await db.query('SELECT id FROM media WHERE id=$1', [p.cover_id]);
+      if (!cover.rowCount) {
+        await db.query('ROLLBACK');
+        return { error: 'The cover image could not be found. Upload it again.' };
+      }
     }
+    [p.category] = await rememberLabels(db, 'category', [p.category]);
+    p.tags = await rememberLabels(db, 'tag', p.tags);
     let result;
     if (p.id) {
-      result = await pool.query(
+      result = await db.query(
         `UPDATE posts SET title=$2,slug=$3,excerpt=$4,content=$5,category=$6,tags=$7,status=$8,seo_title=$9,seo_description=$10,cover_id=$11,published_at=CASE WHEN $8='published' THEN COALESCE(published_at,now()) ELSE published_at END,updated_at=now() WHERE id=$1 RETURNING id`,
         [
           p.id,
@@ -67,7 +81,7 @@ export async function savePost(raw: unknown): Promise<ActionResult> {
         ],
       );
     } else {
-      result = await pool.query(
+      result = await db.query(
         `INSERT INTO posts(title,slug,excerpt,content,category,tags,status,seo_title,seo_description,cover_id,published_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,CASE WHEN $7='published' THEN now() ELSE NULL END) RETURNING id`,
         [
           p.title,
@@ -83,14 +97,21 @@ export async function savePost(raw: unknown): Promise<ActionResult> {
         ],
       );
     }
-    if (!result.rowCount) return { error: 'This post no longer exists.' };
+    if (!result.rowCount) {
+      await db.query('ROLLBACK');
+      return { error: 'This post no longer exists.' };
+    }
+    await db.query('COMMIT');
     invalidate();
-    return { success: true, id: result.rows[0].id };
+    return { success: true, id: result.rows[0].id, category: p.category, tags: p.tags };
   } catch (error) {
+    await db.query('ROLLBACK');
     if ((error as { code?: string }).code === '23505')
       return { error: 'That URL slug is already in use. Choose another.' };
     console.error('Post save failed', error);
     return { error: 'Could not save the post. Please try again.' };
+  } finally {
+    db.release();
   }
 }
 export async function deletePost(id: string): Promise<ActionResult> {

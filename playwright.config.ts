@@ -5,6 +5,7 @@ export default defineConfig({
     'e2e.spec.ts',
     'contact.e2e.ts',
     'works.e2e.ts',
+    'labels.e2e.ts',
     'chat.e2e.ts',
     'author.e2e.ts',
     'branding.e2e.ts',

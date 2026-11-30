@@ -28,7 +28,7 @@ test('setup removes retired forum data and preserves authored blog content acros
       0,
     );
     await fixture.query(
-      "INSERT INTO posts(slug,title,excerpt,content) VALUES('authored-test','Authored article','Excerpt','Real content')",
+      "INSERT INTO posts(slug,title,excerpt,content,category,tags) VALUES('authored-test','Authored article','Excerpt','Real content','Custom legacy category',ARRAY['Legacy reusable tag','legacy reusable tag'])",
     );
     const importedWorks = (await fixture.query('SELECT id,title FROM portfolio_works ORDER BY id'))
       .rows;
@@ -148,6 +148,22 @@ test('setup removes retired forum data and preserves authored blog content acros
     await fixture.query('DELETE FROM portfolio_works');
     await fixture.query('DELETE FROM posts');
     await setup();
+    assert.equal(
+      (
+        await fixture.query(
+          "SELECT count(*)::int AS count FROM admin_labels WHERE kind='tag' AND key='legacy reusable tag'",
+        )
+      ).rows[0].count,
+      1,
+    );
+    assert.equal(
+      (
+        await fixture.query(
+          "SELECT label FROM admin_labels WHERE kind='category' AND key='custom legacy category'",
+        )
+      ).rows[0].label,
+      'Custom legacy category',
+    );
     assert.equal(
       (await fixture.query('SELECT count(*)::int AS count FROM portfolio_works')).rows[0].count,
       0,

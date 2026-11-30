@@ -25,7 +25,7 @@ test('invalid slugs, content, cover references, and statuses are rejected', () =
     { status: 'scheduled' },
     { cover_id: '../../etc/passwd' },
     { content: '' },
-    { tags: Array(13).fill('tag') },
+    { tags: Array.from({ length: 13 }, (_, i) => 'tag-' + i) },
     { seo_description: 'a'.repeat(171) },
   ])
     assert.equal(postSchema.safeParse({ ...valid, ...patch }).success, false);

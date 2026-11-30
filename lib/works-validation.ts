@@ -1,13 +1,14 @@
 import { z } from 'zod';
 import { validHomeHref } from './homepage-schema';
+import { labelSchema, labelListSchema } from './label-validation';
 export const workSchema = z
   .object({
     id: z.uuid(),
     title: z.string().trim().min(2, 'Enter a project title.').max(180),
-    category: z.string().trim().min(1, 'Choose or enter a category.').max(100),
+    category: labelSchema(100),
     description: z.string().trim().max(4000),
     outcome: z.string().trim().max(2000),
-    skills: z.array(z.string().trim().min(1).max(80)).max(16),
+    skills: labelListSchema(80, 16),
     links: z
       .array(
         z.object({
