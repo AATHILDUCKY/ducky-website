@@ -19,9 +19,12 @@ export function WorksCatalog({
   const deferred = useDeferredValue(query);
   const categories = useMemo(
     () =>
-      Array.from(new Set([...workCategories, ...works.map((work) => work.category)])).sort((a, b) =>
-        a.localeCompare(b),
-      ),
+      Array.from(
+        new Set([
+          ...workCategories,
+          ...works.flatMap((work) => (work.categories?.length ? work.categories : [work.category])),
+        ]),
+      ).sort((a, b) => a.localeCompare(b)),
     [works],
   );
   const filtered = useMemo(
@@ -67,7 +70,13 @@ export function WorksCatalog({
             onClick={() => setCategory(value)}
           >
             {value}
-            <span>{works.filter((work) => work.category === value).length}</span>
+            <span>
+              {
+                works.filter((work) =>
+                  (work.categories?.length ? work.categories : [work.category]).includes(value),
+                ).length
+              }
+            </span>
           </button>
         ))}
       </div>
@@ -104,7 +113,7 @@ export function WorksCatalog({
             return (
               <article className="works-project-card" key={work.id}>
                 <Link
-                  href={'/works/' + work.id}
+                  href={'/works/' + work.slug}
                   className="works-project-preview"
                   aria-label={'View ' + work.title}
                 >
@@ -141,7 +150,7 @@ export function WorksCatalog({
                 <div className="works-project-copy">
                   <span className="eyebrow">{work.category}</span>
                   <h2>
-                    <Link href={'/works/' + work.id}>{work.title}</Link>
+                    <Link href={'/works/' + work.slug}>{work.title}</Link>
                   </h2>
                   <p>{work.description}</p>
                   <ul className="works-skills">
@@ -149,7 +158,7 @@ export function WorksCatalog({
                       <li key={skill}>{skill}</li>
                     ))}
                   </ul>
-                  <Link href={'/works/' + work.id} className="works-project-link">
+                  <Link href={'/works/' + work.slug} className="works-project-link">
                     View project
                   </Link>
                 </div>

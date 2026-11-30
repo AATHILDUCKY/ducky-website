@@ -2,7 +2,7 @@ export type WorkAsset = {
   id: string;
   work_id: string;
   filename: string;
-  mime: 'image/webp' | 'video/mp4' | 'video/webm';
+  mime: 'image/webp' | string;
   alt: string;
   position: number;
   bytes: number;
@@ -10,6 +10,8 @@ export type WorkAsset = {
 export type WorkLink = { label: string; url: string };
 export type PortfolioWork = {
   id: string;
+  slug: string;
+  categories: string[];
   title: string;
   category: string;
   description: string;

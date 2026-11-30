@@ -31,12 +31,12 @@ export async function getSitemapXml(file: string): Promise<string | null> {
   if (file === 'pages.xml') return sitemapUrls(publicPaths.map((path) => ({ url: base + path })));
   if (file === 'works.xml') {
     const works = await pool.query(
-      "SELECT id,updated_at FROM portfolio_works WHERE status='published' ORDER BY position,created_at DESC,id",
+      "SELECT slug,updated_at FROM portfolio_works WHERE status='published' AND slug<>'' ORDER BY position,created_at DESC,id",
     );
     return works.rows.length
       ? sitemapUrls(
           works.rows.map((work) => ({
-            url: base + '/works/' + work.id,
+            url: base + '/works/' + work.slug,
             modified: work.updated_at,
           })),
         )

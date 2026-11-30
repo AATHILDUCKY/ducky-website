@@ -1,6 +1,6 @@
 import { verifyApplicationSchema } from './check-schema.mjs';
 import { installClientInbox } from './client-data.mjs';
-import { installWorks } from './works-data.mjs';
+import { installWorks, migrateWorkCategories, migrateWorkSlugs } from './works-data.mjs';
 import { installLabels } from './labels-data.mjs';
 import pg from 'pg';
 import { installReference } from './reference-data.mjs';
@@ -109,6 +109,8 @@ try {
   await installReference(db);
   await installHomepage(db);
   await installWorks(db);
+  await migrateWorkSlugs(db);
+  await migrateWorkCategories(db);
   await installLabels(db);
   await installClientInbox(db);
   await verifyApplicationSchema(db);

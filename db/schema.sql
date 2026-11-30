@@ -74,6 +74,8 @@ DROP FUNCTION IF EXISTS forum_reply_thread();
 -- Portfolio projects and their media are independent of homepage layout settings.
 CREATE TABLE IF NOT EXISTS portfolio_works (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug text NOT NULL DEFAULT '',
+  categories text[] NOT NULL DEFAULT '{}',
   title text NOT NULL DEFAULT 'Untitled project',
   category text NOT NULL DEFAULT 'Web development',
   description text NOT NULL DEFAULT '',
@@ -85,18 +87,26 @@ CREATE TABLE IF NOT EXISTS portfolio_works (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE portfolio_works ADD COLUMN IF NOT EXISTS slug text NOT NULL DEFAULT '';
+ALTER TABLE portfolio_works ADD COLUMN IF NOT EXISTS categories text[] NOT NULL DEFAULT '{}';
+CREATE UNIQUE INDEX IF NOT EXISTS portfolio_works_slug_idx ON portfolio_works(slug) WHERE slug <> '';
 CREATE INDEX IF NOT EXISTS portfolio_works_public_idx ON portfolio_works(position,created_at DESC) WHERE status='published';
 CREATE TABLE IF NOT EXISTS portfolio_assets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   work_id uuid NOT NULL REFERENCES portfolio_works(id) ON DELETE CASCADE,
   filename text NOT NULL CHECK(length(filename)<=180),
-  mime text NOT NULL CHECK(mime IN ('image/webp','video/mp4','video/webm')),
+  mime text NOT NULL CHECK(mime='image/webp' OR mime LIKE 'video/%'),
   alt text NOT NULL DEFAULT '' CHECK(length(alt)<=300),
   ready boolean NOT NULL DEFAULT false,
-  data bytea NOT NULL CHECK(octet_length(data)>0 AND octet_length(data)<=52428800),
+  data bytea NOT NULL CHECK(octet_length(data)>0 AND octet_length(data)<=20971520),
   position integer NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE portfolio_assets DROP CONSTRAINT IF EXISTS portfolio_assets_mime_check;
+ALTER TABLE portfolio_assets ADD CONSTRAINT portfolio_assets_mime_check CHECK(mime='image/webp' OR mime LIKE 'video/%');
+ALTER TABLE portfolio_assets DROP CONSTRAINT IF EXISTS portfolio_assets_data_check;
+-- NOT VALID keeps an older, already-uploaded 50 MB asset readable while enforcing 20 MB on new rows.
+ALTER TABLE portfolio_assets ADD CONSTRAINT portfolio_assets_data_check CHECK(octet_length(data)>0 AND octet_length(data)<=20971520) NOT VALID;
 -- Upgrade early portfolio installations without hiding already published media.
 DO $$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='portfolio_assets' AND column_name='ready') THEN

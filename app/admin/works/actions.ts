@@ -8,6 +8,7 @@ import { getWork } from '@/lib/works';
 import { workSchema } from '@/lib/works-validation';
 import { z } from 'zod';
 import { rememberLabels } from '@/lib/admin-labels';
+import { workSlug } from '@/lib/work-slugs';
 export async function createWork() {
   await requireAdmin();
   const id = randomUUID();
@@ -26,7 +27,9 @@ export async function saveWork(raw: unknown) {
   try {
     await db.query('BEGIN');
     const row = (
-      await db.query('SELECT updated_at FROM portfolio_works WHERE id=$1 FOR UPDATE', [data.id])
+      await db.query('SELECT updated_at,slug FROM portfolio_works WHERE id=$1 FOR UPDATE', [
+        data.id,
+      ])
     ).rows[0];
     if (!row) {
       await db.query('ROLLBACK');
@@ -49,7 +52,34 @@ export async function saveWork(raw: unknown) {
       return { error: 'An attachment is missing. Reload the project and try again.' };
     }
     [data.category] = await rememberLabels(db, 'category', [data.category]);
+    data.categories = await rememberLabels(
+      db,
+      'category',
+      data.categories?.length ? data.categories : [data.category],
+    );
+    data.category = data.categories[0] || data.category;
     data.skills = await rememberLabels(db, 'tag', data.skills);
+    let slug = row.slug || workSlug(data.title);
+    if (!row.slug) {
+      const conflict = await db.query('SELECT 1 FROM portfolio_works WHERE slug=$1 AND id<>$2', [
+        slug,
+        data.id,
+      ]);
+      if (conflict.rowCount) {
+        const base = slug;
+        let suffix = 2;
+        while (
+          (
+            await db.query('SELECT 1 FROM portfolio_works WHERE slug=$1 AND id<>$2', [
+              `${base}-${suffix}`,
+              data.id,
+            ])
+          ).rowCount
+        )
+          suffix++;
+        slug = `${base}-${suffix}`;
+      }
+    }
     await db.query('DELETE FROM portfolio_assets WHERE work_id=$1 AND NOT(id=ANY($2::uuid[]))', [
       data.id,
       ids,
@@ -60,10 +90,12 @@ export async function saveWork(raw: unknown) {
         [asset.alt, index, asset.id, data.id],
       );
     await db.query(
-      'UPDATE portfolio_works SET title=$1,category=$2,description=$3,outcome=$4,skills=$5,links=$6,status=$7,position=$8,updated_at=clock_timestamp() WHERE id=$9',
+      'UPDATE portfolio_works SET slug=$1,title=$2,category=$3,categories=$4,description=$5,outcome=$6,skills=$7,links=$8,status=$9,position=$10,updated_at=clock_timestamp() WHERE id=$11',
       [
+        slug,
         data.title,
         data.category,
+        data.categories,
         data.description,
         data.outcome,
         data.skills,

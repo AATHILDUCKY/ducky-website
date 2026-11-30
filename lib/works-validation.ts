@@ -6,6 +6,7 @@ export const workSchema = z
     id: z.uuid(),
     title: z.string().trim().min(2, 'Enter a project title.').max(180),
     category: labelSchema(100),
+    categories: labelListSchema(100, 8).optional(),
     description: z.string().trim().max(4000),
     outcome: z.string().trim().max(2000),
     skills: labelListSchema(80, 16),
@@ -67,8 +68,8 @@ export function parseByteRange(
     return 'invalid';
   return { start, end };
 }
-export const MAX_WORK_VIDEO_BYTES = 50 * 1024 * 1024;
-export function videoMime(bytes: Buffer): 'video/mp4' | 'video/webm' | null {
+export const MAX_WORK_VIDEO_BYTES = 20 * 1024 * 1024;
+export function videoMime(bytes: Buffer): string | null {
   if (
     bytes.length >= 16 &&
     bytes.toString('ascii', 4, 8) === 'ftyp' &&
@@ -76,7 +77,9 @@ export function videoMime(bytes: Buffer): 'video/mp4' | 'video/webm' | null {
     bytes.readUInt32BE(0) <= bytes.length
   ) {
     const brands = bytes.subarray(8, Math.min(bytes.readUInt32BE(0), 128)).toString('ascii');
-    if (/isom|iso2|mp41|mp42|avc1|M4V |dash/.test(brands)) return 'video/mp4';
+    if (/qt  /i.test(brands)) return 'video/quicktime';
+    if (/3gp/i.test(brands)) return 'video/3gpp';
+    return 'video/mp4';
   }
   if (
     bytes.length >= 16 &&
@@ -84,5 +87,17 @@ export function videoMime(bytes: Buffer): 'video/mp4' | 'video/webm' | null {
     bytes.subarray(0, 4096).includes(Buffer.from('webm'))
   )
     return 'video/webm';
+  if (
+    bytes.length >= 12 &&
+    bytes.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    bytes.subarray(8, 12).toString('ascii') === 'AVI '
+  )
+    return 'video/x-msvideo';
+  if (bytes.length >= 4 && bytes.subarray(0, 4).toString('ascii') === 'OggS') return 'video/ogg';
+  if (
+    bytes.length >= 4 &&
+    (bytes.readUInt32BE(0) === 0x000001ba || bytes.readUInt32BE(0) === 0x000001b3)
+  )
+    return 'video/mpeg';
   return null;
 }

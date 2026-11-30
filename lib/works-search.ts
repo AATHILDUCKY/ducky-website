@@ -2,6 +2,7 @@ export function searchWorks<
   T extends {
     title: string;
     category: string;
+    categories?: string[];
     description: string;
     outcome: string;
     skills: string[];
@@ -12,10 +13,17 @@ export function searchWorks<
   const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
   return works.filter(
     (work) =>
-      (!category || work.category === category) &&
+      (!category || work.category === category || work.categories?.includes(category)) &&
       terms.every((term) =>
         normalize(
-          [work.title, work.category, work.description, work.outcome, ...work.skills].join(' '),
+          [
+            work.title,
+            work.category,
+            ...(work.categories || []),
+            work.description,
+            work.outcome,
+            ...work.skills,
+          ].join(' '),
         ).includes(term),
       ),
   );

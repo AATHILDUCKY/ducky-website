@@ -18,10 +18,10 @@ export async function POST(request: Request) {
   ];
   if (!origin || !allowedOrigins.includes(origin))
     return Response.json({ error: 'Upload origin is not allowed.' }, { status: 403 });
-  const max = MAX_WORK_VIDEO_BYTES + 65536;
+  const max = MAX_WORK_VIDEO_BYTES + 512 * 1024;
   if (Number(request.headers.get('content-length')) > max)
     return Response.json(
-      { error: 'Choose a video under 50 MB or an image under 10 MB.' },
+      { error: 'Choose a video under 20 MB or an image under 10 MB.' },
       { status: 413 },
     );
   if (processing)
@@ -41,7 +41,10 @@ export async function POST(request: Request) {
       length += value.length;
       if (length > max) {
         await reader.cancel();
-        return Response.json({ error: 'The upload exceeds 50 MB.' }, { status: 413 });
+        return Response.json(
+          { error: 'The upload exceeds the 20 MB video limit.' },
+          { status: 413 },
+        );
       }
       chunks.push(value);
     }
@@ -55,12 +58,15 @@ export async function POST(request: Request) {
     if (!(file instanceof File) || !file.size || !z.uuid().safeParse(id).success)
       return Response.json({ error: 'Choose a file and a valid project.' }, { status: 400 });
     if (file.size > MAX_WORK_VIDEO_BYTES)
-      return Response.json({ error: 'Videos must be under 50 MB.' }, { status: 413 });
+      return Response.json({ error: 'Videos must be under 20 MB.' }, { status: 413 });
     let bytes = Buffer.from(await file.arrayBuffer());
     let mime: string = videoMime(bytes) || '';
     if (!mime) {
       if (file.type.startsWith('video/') || /\.(mp4|webm|mov|avi|mkv)$/i.test(file.name))
-        return Response.json({ error: 'Upload a valid MP4 or WebM video.' }, { status: 400 });
+        return Response.json(
+          { error: 'Upload a supported video with a valid container.' },
+          { status: 400 },
+        );
       if (file.size > 10 * 1024 * 1024)
         return Response.json({ error: 'Images must be under 10 MB.' }, { status: 413 });
       bytes = Buffer.from((await compressImage(bytes)).data);
@@ -121,7 +127,7 @@ export async function POST(request: Request) {
     return Response.json(
       {
         error:
-          'Could not process this file. Use a valid image (under 10 MB), MP4, or WebM video (under 50 MB).',
+          'Could not process this file. Use a valid image (under 10 MB) or video (under 20 MB).',
       },
       { status: 400 },
     );

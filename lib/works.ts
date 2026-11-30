@@ -34,3 +34,13 @@ export async function getWork(id: string, admin = false) {
     ).rows,
   )[0];
 }
+export async function getWorkBySlug(slug: string, admin = false) {
+  return serialize(
+    (
+      await pool.query(
+        workSelect(admin) + ` WHERE w.slug=$1 ${admin ? '' : "AND w.status='published'"}`,
+        [slug],
+      )
+    ).rows,
+  )[0];
+}

@@ -1,27 +1,29 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import { getWork } from '@/lib/works';
+import { getWork, getWorkBySlug } from '@/lib/works';
+import { redirect } from 'next/navigation';
+import { WorkGallery } from '@/components/work-gallery';
 import '../works.css';
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props) {
   const { id } = await params;
-  if (!z.uuid().safeParse(id).success) return {};
-  const work = await getWork(id);
+  const work = z.uuid().safeParse(id).success ? await getWork(id) : await getWorkBySlug(id);
   return work
     ? {
         title: work.title,
         description: work.description.slice(0, 180),
-        alternates: { canonical: '/works/' + id },
+        alternates: { canonical: '/works/' + work.slug },
       }
     : {};
 }
 export default async function WorkDetail({ params }: Props) {
   const { id } = await params;
-  if (!z.uuid().safeParse(id).success) notFound();
-  const work = await getWork(id);
+  const legacyId = z.uuid().safeParse(id).success;
+  const work = legacyId ? await getWork(id) : await getWorkBySlug(id);
   if (!work) notFound();
+  if (legacyId) redirect('/works/' + work.slug);
   return (
     <article className="works-page works-detail">
       <Link className="text-link" href="/works">
@@ -48,43 +50,7 @@ export default async function WorkDetail({ params }: Props) {
           <p>{work.outcome}</p>
         </section>
       )}
-      {work.assets.length > 0 && (
-        <section className="works-gallery" aria-label="Project images and videos">
-          {work.assets.map((asset) => (
-            <figure key={asset.id}>
-              {asset.mime === 'image/webp' ? (
-                <a
-                  href={'/work-media/' + asset.id}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={'Open full image: ' + (asset.alt || work.title)}
-                >
-                  <img
-                    src={'/work-media/' + asset.id}
-                    alt={asset.alt || work.title}
-                    width={1600}
-                    height={1000}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </a>
-              ) : (
-                <video
-                  controls
-                  playsInline
-                  preload="metadata"
-                  aria-label={asset.alt || asset.filename}
-                >
-                  <source src={'/work-media/' + asset.id} type={asset.mime} />
-                  Your browser does not support this video.{' '}
-                  <a href={'/work-media/' + asset.id}>Open video</a>
-                </video>
-              )}
-              {asset.alt && <figcaption>{asset.alt}</figcaption>}
-            </figure>
-          ))}
-        </section>
-      )}
+      {work.assets.length > 0 && <WorkGallery assets={work.assets} title={work.title} />}
       {work.links.length > 0 && (
         <section className="works-external-links" aria-label="Project links">
           <h2>Explore the project</h2>

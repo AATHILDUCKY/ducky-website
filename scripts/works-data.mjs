@@ -1,4 +1,27 @@
 import { randomUUID } from 'node:crypto';
+import { workSlug } from '../lib/work-slugs.mjs';
+
+/** Give every project a readable, stable URL without exposing its UUID. */
+export async function migrateWorkSlugs(db) {
+  const rows = (await db.query('SELECT id,title,slug FROM portfolio_works ORDER BY created_at,id'))
+    .rows;
+  const used = new Set(rows.map((row) => row.slug).filter(Boolean));
+  for (const row of rows) {
+    if (row.slug) continue;
+    const base = workSlug(row.title);
+    let slug = base;
+    let suffix = 2;
+    while (used.has(slug)) slug = `${base}-${suffix++}`;
+    await db.query('UPDATE portfolio_works SET slug=$1 WHERE id=$2', [slug, row.id]);
+    used.add(slug);
+  }
+}
+
+export async function migrateWorkCategories(db) {
+  await db.query(
+    "UPDATE portfolio_works SET categories=ARRAY[category]::text[] WHERE cardinality(categories)=0 AND category<>''",
+  );
+}
 /** One-time import. Deleted portfolio projects never reappear on a later build. */
 export async function installWorks(db) {
   await db.query("SELECT pg_advisory_xact_lock(hashtext('portfolio.import'))");

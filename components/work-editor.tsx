@@ -14,7 +14,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { saveWork, deleteWork } from '@/app/admin/works/actions';
-import { ReusableCategory, TagInput, type TagInputHandle } from './label-input';
+import { TagInput, type TagInputHandle } from './label-input';
 import type { LabelLibrary } from '@/lib/admin-labels';
 import type { PortfolioWork, WorkAsset } from '@/lib/works-types';
 import { IMAGE_ACCEPT } from '@/lib/image-upload';
@@ -27,6 +27,7 @@ export function WorkEditor({
 }) {
   const [work, setWork] = useState(initial);
   const tagInput = useRef<TagInputHandle>(null);
+  const categoryInput = useRef<TagInputHandle>(null);
   const [dirty, setDirty] = useState(false),
     [message, setMessage] = useState(''),
     [error, setError] = useState('');
@@ -52,7 +53,8 @@ export function WorkEditor({
   async function persist(status: 'draft' | 'published') {
     if (uploadLock.current || pending) return;
     const committedTags = tagInput.current?.commit();
-    if (committedTags === null) return;
+    const committedCategories = categoryInput.current?.commit();
+    if (committedTags === null || committedCategories === null) return;
     setError('');
     setMessage('');
     startTransition(async () => {
@@ -63,6 +65,9 @@ export function WorkEditor({
           .filter((link) => link.label.trim() || link.url.trim())
           .map((link) => ({ ...link, label: link.label.trim() || 'View project' })),
         skills: committedTags ?? work.skills,
+        categories:
+          committedCategories ?? (work.categories?.length ? work.categories : [work.category]),
+        category: committedCategories?.[0] ?? work.category,
         assets: work.assets.map(({ id, alt }) => ({ id, alt })),
         revision: work.updated_at,
       });
@@ -107,9 +112,9 @@ export function WorkEditor({
       for (const file of files) {
         const video =
           file.type.startsWith('video/') || /\.(mp4|webm|mov|avi|mkv)$/i.test(file.name);
-        if (file.size > (video ? 50 : 10) * 1024 * 1024)
+        if (file.size > (video ? 20 : 10) * 1024 * 1024)
           throw new Error(
-            `${file.name}: choose ${video ? 'a video under 50 MB' : 'an image under 10 MB'}.`,
+            `${file.name}: choose ${video ? 'a video under 20 MB' : 'an image under 10 MB'}.`,
           );
         setUploading(file.name);
         setProgress(0);
@@ -178,10 +183,17 @@ export function WorkEditor({
                 />
               </label>
               <div className="work-field-row">
-                <ReusableCategory
-                  value={work.category}
-                  onChange={(category) => change({ category })}
-                  options={library.categories}
+                <TagInput
+                  ref={categoryInput}
+                  label="Categories"
+                  value={work.categories?.length ? work.categories : [work.category]}
+                  onChange={(categories) =>
+                    change({ categories, category: categories[0] || work.category })
+                  }
+                  suggestions={library.categories}
+                  maxTags={8}
+                  maxLength={100}
+                  placeholder="Add categories: Web development, AI agents…"
                 />
                 <label>
                   Display order
@@ -251,7 +263,7 @@ export function WorkEditor({
               >
                 <Upload size={28} />
                 <strong>Drop your project files here</strong>
-                <span>Images up to 10 MB · MP4 / WebM videos up to 50 MB</span>
+                <span>Images up to 10 MB · common video formats up to 20 MB</span>
                 <button
                   type="button"
                   className="button"
@@ -264,7 +276,7 @@ export function WorkEditor({
                   ref={fileInput}
                   type="file"
                   multiple
-                  accept={IMAGE_ACCEPT + ',video/mp4,video/webm'}
+                  accept={IMAGE_ACCEPT + ',video/*'}
                   aria-label="Upload project images or videos"
                   onChange={(e) => void upload(Array.from(e.target.files || []))}
                 />

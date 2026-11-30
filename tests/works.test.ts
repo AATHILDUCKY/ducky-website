@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { searchWorks } from '../lib/works-search';
 import { workSchema, parseByteRange, videoMime } from '../lib/works-validation';
+import { workSlug } from '../lib/work-slugs';
+test('work URLs are readable, lowercase, hyphenated, and bounded', () => {
+  assert.equal(workSlug('Client Security Dashboard'), 'client-security-dashboard');
+  assert.equal(workSlug('Résumé & AI / Video'), 'resume-and-ai-video');
+  assert.equal(workSlug('***'), 'project');
+  assert.ok(workSlug('A'.repeat(200)).length <= 80);
+});
 const work = () => ({
   id: randomUUID(),
   title: 'Client dashboard',
@@ -90,6 +97,8 @@ test('video uploads recognize MP4 and WebM container signatures rather than trus
     Buffer.from('doctype:webm.....'),
   ]);
   assert.equal(videoMime(webm), 'video/webm');
+  const avi = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('AVI ')]);
+  assert.equal(videoMime(avi), 'video/x-msvideo');
   assert.equal(videoMime(Buffer.from('<script>fake video.mp4</script>')), null);
   assert.equal(videoMime(Buffer.alloc(0)), null);
 });
