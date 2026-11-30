@@ -1,0 +1,22 @@
+# Aathil Ducky
+
+Cybersecurity researcher and enthusiast, currently working as a Security Engineer at Welford Systems. Focused on ethical hacking, penetration testing, application security, and identity systems.
+
+Currently: Security Engineer at Welford Systems.
+
+Startup: Founder of [BlackVectr](https://blackvectr.com/), my cybersecurity startup.
+
+## Public structured data
+- [Profile](https://aathilducky.com/data/site.json)
+- [All published writeups](https://aathilducky.com/data/posts.json)
+- [Pages](https://aathilducky.com/data/pages.json)
+- [Sitemap](https://aathilducky.com/sitemap.xml)
+
+## Full writeups in Markdown
+- [Aathil Ducky: My Content Creation Journey from Social Anxiety to Confidence](https://aathilducky.com/markdown/aathil-ducky-my-content-creation-journey-from-social-anxiety-to-confidence.md) — canonical: https://aathilducky.com/blog/aathil-ducky-my-content-creation-journey-from-social-anxiety-to-confidence
+- [I Turned My Hometown Into a 3D Game With My Instagram Followers](https://aathilducky.com/markdown/kinniya-3d-game-instagram-followers.md) — canonical: https://aathilducky.com/blog/kinniya-3d-game-instagram-followers
+- [I Built an Instagram Unfollow Tracker to Find Out Who Unfollowed Me](https://aathilducky.com/markdown/i-built-an-instagram-unfollow-tracker-to-find-out-who-unfollowed-me.md) — canonical: https://aathilducky.com/blog/i-built-an-instagram-unfollow-tracker-to-find-out-who-unfollowed-me
+- [TryHackMe Pickle Rick Walkthrough – From Recon to Root](https://aathilducky.com/markdown/tryhackme-pickle-rick-walkthrough-from-recon-to-root.md) — canonical: https://aathilducky.com/blog/tryhackme-pickle-rick-walkthrough-from-recon-to-root
+- [From Building Websites to Finding Bugs: My Journey Into Cybersecurity](https://aathilducky.com/markdown/from-building-websites-to-finding-bugs-my-journey-into-cybersecurity.md) — canonical: https://aathilducky.com/blog/from-building-websites-to-finding-bugs-my-journey-into-cybersecurity
+
+Read-only public resources. No authentication or API key required. Cite canonical page URLs.

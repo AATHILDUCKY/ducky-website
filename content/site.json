@@ -1,0 +1,46 @@
+{
+  "name": "Aathil Ducky",
+  "fullName": "Aathil Ahamed",
+  "url": "https://aathilducky.com",
+  "role": "Security Engineer",
+  "company": "Welford Systems",
+  "headline": "Security researcher. Curious by nature.",
+  "description": "Cybersecurity researcher and enthusiast, currently working as a Security Engineer at Welford Systems. Focused on ethical hacking, penetration testing, application security, and identity systems.",
+  "email": "aathilducky@gmail.com",
+  "location": "Sri Lanka",
+  "github": "https://github.com/AATHILDUCKY",
+  "linkedin": "https://www.linkedin.com/in/aathil-ducky-95b12a218/",
+  "youtube": "https://www.youtube.com/@aathilducky",
+  "focus": ["Penetration testing", "Web & API security", "IAM & IAG", "Vulnerability research"],
+  "navigation": [
+    {
+      "label": "About",
+      "href": "/about"
+    },
+    {
+      "label": "Research",
+      "href": "/research"
+    },
+    {
+      "label": "Tools",
+      "href": "/tools"
+    },
+    {
+      "label": "Writeups",
+      "href": "/blog"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact"
+    }
+  ],
+  "startup": {
+    "name": "BlackVectr",
+    "url": "https://blackvectr.com/",
+    "relationship": "Founder",
+    "eyebrow": "MY CYBERSECURITY STARTUP",
+    "heading": "Building BlackVectr.",
+    "description": "Alongside my work as a Security Engineer at Welford Systems, I\u2019m building BlackVectr, my cybersecurity startup.",
+    "linkLabel": "Explore BlackVectr"
+  }
+}

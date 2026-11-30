@@ -15,3 +15,6 @@ playwright-report/
 
 # Private Ubuntu desktop inbox: local only, never commit or push.
 /desktop-local/
+
+# Static build output
+/out/

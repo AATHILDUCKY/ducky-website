@@ -1,0 +1,51 @@
+{
+  "eyebrow": "SECURITY RESEARCH & EXPLORATION",
+  "heading": "Look closer.",
+  "accentHeading": "Ask better questions.",
+  "description": "I explore the gap between how a system is designed and how it behaves, with a focus on identity, applications, and practical security tooling.",
+  "role": "Cybersecurity researcher & enthusiast · Currently Security Engineer at Welford Systems",
+  "areas": [
+    {
+      "id": "identity",
+      "category": "IDENTITY",
+      "title": "Identity & access security",
+      "description": "Authentication, authorization, and access-control research across IAM and IAG platforms. Understanding who can access what, and where privilege boundaries can fail.",
+      "tags": ["IAM / IAG", "Access control", "Authentication"],
+      "icon": "identity"
+    },
+    {
+      "id": "applications",
+      "category": "APPLICATIONS",
+      "title": "Web & API security",
+      "description": "Investigating application behavior, validating vulnerabilities, and helping engineers address the underlying causes with practical remediation.",
+      "tags": ["Penetration testing", "API security", "Code review"],
+      "icon": "applications"
+    },
+    {
+      "id": "engineering",
+      "category": "ENGINEERING",
+      "title": "Security tooling & automation",
+      "description": "Focused tools that support reconnaissance, secret discovery, and repeatable research workflows, with findings reviewed and validated by hand.",
+      "tags": ["Python & Go", "Reconnaissance", "Security tools"],
+      "icon": "engineering"
+    }
+  ],
+  "writing": {
+    "eyebrow": "FIELD NOTES",
+    "heading": "Security notes & walkthroughs",
+    "description": "Published lab walkthroughs and lessons from my cybersecurity journey.",
+    "linkLabel": "All writeups",
+    "href": "/blog",
+    "slugs": [
+      "tryhackme-pickle-rick-walkthrough-from-recon-to-root",
+      "from-building-websites-to-finding-bugs-my-journey-into-cybersecurity"
+    ]
+  },
+  "tools": {
+    "eyebrow": "FROM RESEARCH TO PRACTICE",
+    "heading": "Tools for the process.",
+    "description": "Explore tools for token inspection, client-side secret discovery, and practical security investigation.",
+    "linkLabel": "Explore security tools",
+    "href": "/tools"
+  }
+}

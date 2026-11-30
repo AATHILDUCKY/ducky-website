@@ -1,0 +1,27 @@
+{
+  "eyebrow": "CONTACT / START A CONVERSATION",
+  "heading": "Good work starts",
+  "accentHeading": "with a conversation.",
+  "description": "Have a security question, a research idea, or a tool you’d like to collaborate on? I’d be happy to hear from you.",
+  "topicsHeading": "What are you working on?",
+  "topicsDescription": "Email is the best place to start. A little context helps me understand your question and the next step.",
+  "topics": [
+    {
+      "title": "Security engineering",
+      "description": "Web and API security, identity and access controls, penetration testing, and practical remediation.",
+      "icon": "shield"
+    },
+    {
+      "title": "Research & knowledge sharing",
+      "description": "Vulnerability research, technical writeups, CTF learning, and exchanging ideas about application security.",
+      "icon": "research"
+    },
+    {
+      "title": "Tools & collaboration",
+      "description": "Open-source security tools, automation, and focused projects that make investigation and testing more effective.",
+      "icon": "tools"
+    }
+  ],
+  "emailNote": "Tell me what you’re working on, the system or topic involved, and what you’d like help with. Include relevant public links and your timeline if you have one.",
+  "emailNoteLabel": "A useful first message"
+}

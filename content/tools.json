@@ -1,0 +1,38 @@
+{
+  "eyebrow": "TOOLS / BUILT FOR PRACTICAL WORK",
+  "heading": "Practical tools.",
+  "accentHeading": "Built to be useful.",
+  "description": "Explore browser-based tools for security research and 3D design. Search by name, task, or keyword and open the tool you need.",
+  "items": [
+    {
+      "id": "jwt-token-analyzer",
+      "category": "Identity security",
+      "title": "JWT Token Analyzer",
+      "description": "Inspect JWT headers, payloads, and signatures for authentication research.",
+      "tags": ["JWT", "Authentication", "Token analysis"],
+      "href": "https://aathilducky.com/jwt-token-analyzer/",
+      "source": "https://github.com/AATHILDUCKY/jwt-token-analyzer",
+      "icon": "key"
+    },
+    {
+      "id": "client-site-secret-finder",
+      "category": "Application security",
+      "title": "Client Site Secret Finder",
+      "description": "Find exposed secrets and sensitive patterns in client-side website code.",
+      "tags": ["Secrets", "Client-side code", "Security testing"],
+      "href": "https://aathilducky.com/client-site-secret-finder/",
+      "source": "https://github.com/AATHILDUCKY/client-site-secret-finder",
+      "icon": "search"
+    },
+    {
+      "id": "qr-stand-studio",
+      "category": "3D design & printing",
+      "title": "QR Stand Studio",
+      "description": "Create QR code stands with a 3D preview and export STL, 3MF, or editable CAD.",
+      "tags": ["QR codes", "3D printing", "STL", "3MF", "CAD"],
+      "href": "https://aathilducky.com/3d-stand/",
+      "source": "",
+      "icon": "cube"
+    }
+  ]
+}
