@@ -3,11 +3,17 @@ import crypto from 'node:crypto';
 const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const profile = read('content/site.json'),
   posts = read('content/posts.json'),
-  pages = read('content/pages.json');
+  pages = read('content/pages.json'),
+  tools = read('content/tools.json');
 fs.mkdirSync('public/data', { recursive: true });
 fs.mkdirSync('public/markdown', { recursive: true });
-for (const [name, data] of Object.entries({ site: profile, posts, pages }))
+for (const [name, data] of Object.entries({ site: profile, posts, pages, tools }))
   fs.writeFileSync(`public/data/${name}.json`, JSON.stringify(data, null, 2));
+const publishedMarkdown = new Set(posts.map((post) => post.slug + '.md'));
+for (const filename of fs.readdirSync('public/markdown')) {
+  if (filename.endsWith('.md') && !publishedMarkdown.has(filename))
+    fs.unlinkSync(`public/markdown/${filename}`);
+}
 for (const p of posts)
   fs.copyFileSync(`content/posts/${p.slug}.md`, `public/markdown/${p.slug}.md`);
 const esc = (s) =>
@@ -27,7 +33,7 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   'public/llms.txt',
-  `# ${profile.name}\n\n${profile.description}\n\nCurrently: Security Engineer at Welford Systems.\n\nStartup: Founder of [${profile.startup.name}](${profile.startup.url}), my cybersecurity startup.\n\n## Public structured data\n- [Profile](${profile.url}/data/site.json)\n- [All published writeups](${profile.url}/data/posts.json)\n- [Pages](${profile.url}/data/pages.json)\n- [Sitemap](${profile.url}/sitemap.xml)\n\n## Full writeups in Markdown\n${posts.map((p) => `- [${p.title}](${profile.url}/markdown/${p.slug}.md) — canonical: ${p.url}`).join('\n')}\n\nRead-only public resources. No authentication or API key required. Cite canonical page URLs.\n`,
+  `# ${profile.name}\n\n${profile.description}\n\nCurrently: Security Engineer at Welford Systems.\n\nStartup: Founder of [${profile.startup.name}](${profile.startup.url}), my cybersecurity startup.\n\n## Public structured data\n- [Profile](${profile.url}/data/site.json)\n- [All published writeups](${profile.url}/data/posts.json)\n- [Pages](${profile.url}/data/pages.json)\n- [Security tools](${profile.url}/data/tools.json)\n- [Sitemap](${profile.url}/sitemap.xml)\n\n## Security projects\n${tools.items.map((tool) => `- [${tool.title}](${tool.source}): ${tool.description}`).join('\n')}\n\n## Full writeups in Markdown\n${posts.map((p) => `- [${p.title}](${profile.url}/markdown/${p.slug}.md) — canonical: ${p.url}`).join('\n')}\n\nRead-only public resources. No authentication or API key required. Cite canonical page URLs.\n`,
 );
 fs.writeFileSync(
   'public/llms-full.txt',

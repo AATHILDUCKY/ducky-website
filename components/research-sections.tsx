@@ -1,6 +1,7 @@
 import { Fingerprint, ScanLine, SquareTerminal, BookOpen, ArrowUpRight } from 'lucide-react';
 import research from '@/content/research.json';
 import { posts, profile } from '@/lib/content';
+import { SecurityProjects } from './security-projects';
 const icons = { identity: Fingerprint, applications: ScanLine, engineering: SquareTerminal };
 export function ResearchSections() {
   const featured = research.writing.slugs.flatMap((slug) => {
@@ -51,6 +52,38 @@ export function ResearchSections() {
           })}
         </div>
       </section>
+      <section className="security-method section" aria-labelledby="research-method-heading">
+        <p className="section-index">HOW I APPROACH THE WORK</p>
+        <h2 id="research-method-heading">A finding needs evidence.</h2>
+        <ol>
+          <li>
+            <span>01 / Map</span>
+            <h3>Understand the surface</h3>
+            <p>Identify assets, entry points, and trust boundaries within the agreed scope.</p>
+          </li>
+          <li>
+            <span>02 / Test</span>
+            <h3>Question the controls</h3>
+            <p>
+              Examine authentication, authorization, and how data moves through the application.
+            </p>
+          </li>
+          <li>
+            <span>03 / Validate</span>
+            <h3>Check the impact</h3>
+            <p>
+              Reproduce behavior, keep useful evidence, and separate leads from confirmed
+              weaknesses.
+            </p>
+          </li>
+          <li>
+            <span>04 / Remediate</span>
+            <h3>Make findings useful</h3>
+            <p>Explain the cause, recommend a practical fix, and retest the affected behavior.</p>
+          </li>
+        </ol>
+      </section>
+      <SecurityProjects context="research" />
       <section className="section" aria-labelledby="research-writing-heading">
         <div className="section-heading">
           <div>

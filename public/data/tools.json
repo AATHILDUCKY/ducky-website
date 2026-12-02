@@ -1,0 +1,128 @@
+{
+  "eyebrow": "SECURITY TOOLS / SOURCE & DOCUMENTATION",
+  "heading": "Security tools.",
+  "accentHeading": "Built for the task.",
+  "description": "Selected projects I build for reconnaissance, application security, and identity research. Explore the code, understand the output, and follow findings through to manual validation.",
+  "items": [
+    {
+      "id": "reconforge",
+      "repository": "github-osint-tool",
+      "category": "Reconnaissance",
+      "title": "ReconForge",
+      "description": "A Go reconnaissance workbench for repository history, filesystem secrets, DNS, and client-side code. Findings retain file and line context for investigation.",
+      "tags": [
+        "Go",
+        "OSINT",
+        "Secret discovery"
+      ],
+      "icon": "terminal",
+      "format": "Go CLI + local dashboard",
+      "output": "Redacted evidence, SQLite storage, and NDJSON exports.",
+      "limitation": "Pattern matches and risk flags are investigation leads; confirm their context and impact.",
+      "evidence": "https://github.com/AATHILDUCKY/github-osint-tool/blob/main/internal/gitscan/gitscan.go",
+      "question": "Where can sensitive information escape across code, history, and public assets?",
+      "source": "https://github.com/AATHILDUCKY/github-osint-tool",
+      "href": "https://github.com/AATHILDUCKY/github-osint-tool"
+    },
+    {
+      "id": "ducky-endpoints",
+      "repository": "find-all-available-endpoints",
+      "category": "Reconnaissance",
+      "title": "ducky-endpoints",
+      "description": "A Go pipeline that combines archived URLs, scoped crawling, and JavaScript references into a deduplicated web asset inventory.",
+      "tags": [
+        "Go",
+        "Endpoint discovery",
+        "Scope control"
+      ],
+      "icon": "search",
+      "format": "Go CLI",
+      "output": "Classified URLs, source provenance, and optional JSONL reports.",
+      "limitation": "An endpoint inventory maps the attack surface; it does not establish that an endpoint is vulnerable.",
+      "evidence": "https://github.com/AATHILDUCKY/find-all-available-endpoints/blob/main/internal/urlutil/scope.go",
+      "question": "How can endpoint discovery retain provenance while staying inside the target scope?",
+      "source": "https://github.com/AATHILDUCKY/find-all-available-endpoints",
+      "href": "https://github.com/AATHILDUCKY/find-all-available-endpoints"
+    },
+    {
+      "id": "recon-pipeline",
+      "repository": "recon-pipeline",
+      "category": "Security automation",
+      "title": "Recon Pipeline",
+      "description": "A Python orchestrator for installed reconnaissance tools, with passive, standard, and deep profiles, per-run evidence, and a local web console.",
+      "tags": [
+        "Python",
+        "Reconnaissance",
+        "Evidence handling"
+      ],
+      "icon": "terminal",
+      "format": "Python workflow + local dashboard",
+      "output": "SQLite inventory, raw tool output, and HTML assessment reports.",
+      "limitation": "Requires local dependencies and an authorized scope. Automated observations need manual validation.",
+      "evidence": "https://github.com/AATHILDUCKY/recon-pipeline/blob/main/recon_pipeline.py",
+      "question": "How can multiple reconnaissance stages produce traceable evidence for manual review?",
+      "source": "https://github.com/AATHILDUCKY/recon-pipeline",
+      "href": "https://github.com/AATHILDUCKY/recon-pipeline"
+    },
+    {
+      "id": "ducky-subs",
+      "repository": "ducky-subs",
+      "category": "Reconnaissance",
+      "title": "ducky-subs",
+      "description": "A Go subdomain discovery tool combining passive sources, DNS enumeration, scoped crawling, HTTP probing, and takeover indicators.",
+      "tags": [
+        "Go",
+        "DNS",
+        "Subdomain discovery"
+      ],
+      "icon": "globe",
+      "format": "Go CLI",
+      "output": "Deduplicated hosts, service details, and potential takeover indicators.",
+      "limitation": "Takeover fingerprints are candidates, not confirmed takeovers; verify DNS and provider behavior.",
+      "evidence": "https://github.com/AATHILDUCKY/ducky-subs/blob/main/main.go",
+      "question": "How can passive and active discovery reveal assets that need closer review?",
+      "source": "https://github.com/AATHILDUCKY/ducky-subs",
+      "href": "https://github.com/AATHILDUCKY/ducky-subs"
+    },
+    {
+      "id": "jwt-token-analyzer",
+      "repository": "jwt-token-analyzer",
+      "category": "Identity security",
+      "title": "JWT Token Analyzer",
+      "description": "A browser utility for decoding token headers and claims, inspecting expiry and algorithms, and checking signatures with supplied key material.",
+      "tags": [
+        "JavaScript",
+        "JWT",
+        "Authentication"
+      ],
+      "icon": "key",
+      "format": "Browser utility · source available",
+      "output": "Decoded claims, token metadata, and signature checks.",
+      "limitation": "A valid signature does not prove correct authorization. Use test tokens when evaluating token-handling tools.",
+      "evidence": "https://github.com/AATHILDUCKY/jwt-token-analyzer/blob/main/jwt-script.js",
+      "question": "What does a token reveal, and which security decisions still belong to the application?",
+      "source": "https://github.com/AATHILDUCKY/jwt-token-analyzer",
+      "href": "https://github.com/AATHILDUCKY/jwt-token-analyzer"
+    },
+    {
+      "id": "client-site-secret-finder",
+      "repository": "client-site-secret-finder",
+      "category": "Application security",
+      "title": "Client Site Secret Finder",
+      "description": "A JavaScript utility for reviewing pasted code, uploaded files, and reachable web assets for exposed secrets using patterns, context, and entropy filters.",
+      "tags": [
+        "JavaScript",
+        "Secret discovery",
+        "Client-side code"
+      ],
+      "icon": "search",
+      "format": "Browser utility · source available",
+      "output": "Pattern matches with source context for manual investigation.",
+      "limitation": "Matches can be false positives. Browser URL fetching depends on CORS; confirm exposures without using credentials.",
+      "evidence": "https://github.com/AATHILDUCKY/client-site-secret-finder/blob/main/app.js",
+      "question": "Which sensitive patterns in client-side code warrant a closer look?",
+      "source": "https://github.com/AATHILDUCKY/client-site-secret-finder",
+      "href": "https://github.com/AATHILDUCKY/client-site-secret-finder"
+    }
+  ]
+}

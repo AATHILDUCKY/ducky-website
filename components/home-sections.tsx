@@ -2,6 +2,8 @@ import { Fragment, createElement } from 'react';
 import sections from '@/content/home-layout.json';
 import { posts } from '@/lib/content';
 import { ArrowRight, BookOpen, Clock3 } from 'lucide-react';
+import { SecurityProjects } from './security-projects';
+import tools from '@/content/tools.json';
 function RecentWriteups() {
   return (
     <section
@@ -16,8 +18,8 @@ function RecentWriteups() {
             <BookOpen className="icon" aria-hidden="true" /> NOTES & WRITEUPS
           </p>
           <h2 className="section-title editorial-heading" id="home-writeups-heading">
-            <span>Explore. Understand.</span>
-            <span>Stay curious.</span>
+            <span>Investigate. Document.</span>
+            <span>Keep questioning.</span>
           </h2>
           <p className="section-description">
             Security research, practical experiments, and lessons worth sharing.
@@ -74,6 +76,32 @@ export function HomeSections() {
   return (
     <>
       {sections.map((section) => {
+        if (section.key === 'tools') return <SecurityProjects context="home" key={section.key} />;
+        if (section.key === 'highlights') {
+          return (
+            <section
+              className="home-highlights"
+              data-home-section="highlights"
+              aria-label="Security focus"
+              key={section.key}
+            >
+              <div className="container security-focus-strip">
+                <div>
+                  <strong>{tools.items.length} security projects</strong>
+                  <span>Public source code to explore</span>
+                </div>
+                <div>
+                  <strong>Web · API · Identity</strong>
+                  <span>My core security focus</span>
+                </div>
+                <div>
+                  <strong>Test → Validate → Remediate</strong>
+                  <span>Evidence before conclusions</span>
+                </div>
+              </div>
+            </section>
+          );
+        }
         const attrs = section.attributes as Record<string, unknown>;
         const { class: classes, style, ...rest } = attrs;
         return (

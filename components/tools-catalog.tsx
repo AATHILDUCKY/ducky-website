@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
-import { Search, KeyRound, Box, Github, ArrowUpRight } from 'lucide-react';
+import { Search, KeyRound, Globe, SquareTerminal, Github, ArrowUpRight } from 'lucide-react';
 import data from '@/content/tools.json';
-const icons = { key: KeyRound, search: Search, cube: Box };
+const icons = { key: KeyRound, search: Search, terminal: SquareTerminal, globe: Globe };
 export function ToolsCatalog() {
   const [query, setQuery] = useState(''),
     [category, setCategory] = useState('All tools');
@@ -21,13 +21,13 @@ export function ToolsCatalog() {
   return (
     <section
       className="container page-content tools-directory"
-      id="online-tools"
+      id="security-tools"
       aria-labelledby="tools-directory-heading"
     >
       <div className="tools-directory-heading">
         <div>
-          <h2 id="tools-directory-heading">Find your next tool.</h2>
-          <p>Focused utilities for security research and 3D design.</p>
+          <h2 id="tools-directory-heading">Choose the task. Inspect the code.</h2>
+          <p>Reconnaissance, identity security, and client-side investigation.</p>
         </div>
         <span className="tools-total">{data.items.length} tools</span>
       </div>
@@ -76,47 +76,43 @@ export function ToolsCatalog() {
                 </span>
                 <div className="directory-tool-heading">
                   <span className="tool-category">{t.category}</span>
-                  <h2>{t.title}</h2>
+                  <h3>{t.title}</h3>
                 </div>
               </div>
               <div className="tool-body">
+                <p className="security-project-format">{t.format}</p>
                 <p>{t.description}</p>
+                <dl className="security-project-output">
+                  <dt>Output</dt>
+                  <dd>{t.output}</dd>
+                </dl>
                 <ul className="tool-tags" aria-label={`${t.title} topics`}>
                   {t.tags.map((tag) => (
                     <li key={tag}>{tag}</li>
                   ))}
                 </ul>
-                <a
-                  className="tool-address"
-                  href={t.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${t.title} website`}
-                >
-                  {t.href.replace(/^https?:\/\//, '')}
-                  <ArrowUpRight className="icon" aria-hidden="true" />
-                </a>
+                <p className="tool-limitation">{t.limitation}</p>
                 <div className="tool-links">
                   <a
                     className="button button-primary"
                     href={t.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Open ${t.title}`}
+                    aria-label={`View ${t.title} repository`}
                   >
-                    Open tool
+                    View repository
                     <ArrowUpRight className="icon" aria-hidden="true" />
                   </a>
-                  {t.source && (
+                  {t.evidence && (
                     <a
                       className="source-link"
-                      href={t.source}
+                      href={t.evidence}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${t.title} source code`}
+                      aria-label={`${t.title} implementation`}
                     >
                       <Github className="icon" aria-hidden="true" />
-                      Source
+                      Read code
                     </a>
                   )}
                 </div>
@@ -146,8 +142,8 @@ export function ToolsCatalog() {
         <div>
           <h2>Built to be explored.</h2>
           <p>
-            Explore the source behind these tools and discover more security and development
-            projects.
+            Start with the repository documentation and code. These projects support investigation;
+            automated results still need context, reproduction, and manual review.
           </p>
           <a className="text-link" href="https://github.com/AATHILDUCKY">
             Explore my GitHub

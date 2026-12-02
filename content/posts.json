@@ -1,44 +1,20 @@
 [
   {
-    "url": "https://aathilducky.com/blog/aathil-ducky-my-content-creation-journey-from-social-anxiety-to-confidence",
-    "path": "/blog/aathil-ducky-my-content-creation-journey-from-social-anxiety-to-confidence",
-    "title": "Aathil Ducky: My Content Creation Journey from Social Anxiety to Confidence",
-    "description": "I'm Aathil Ducky. Read how I grew a faceless YouTube channel to 3,000+ subscribers, faced my fear of posting, and began creating tech videos on Instagram in 2026.",
-    "slug": "aathil-ducky-my-content-creation-journey-from-social-anxiety-to-confidence",
-    "date": "2026-11-27T16:35:19.935Z",
-    "modified": "2026-11-27T16:35:26.040Z",
-    "image": "/media/4bca9347-4ace-43d6-8826-634438c27d44",
-    "category": "Notes",
-    "readTime": 4
-  },
-  {
-    "url": "https://aathilducky.com/blog/kinniya-3d-game-instagram-followers",
-    "path": "/blog/kinniya-3d-game-instagram-followers",
-    "title": "I Turned My Hometown Into a 3D Game With My Instagram Followers",
-    "description": "How I recreated Kinniya in 3D using Next.js, Three.js and Leaflet.js, turned my Instagram followers into NPCs, and gained over 1,000 followers.",
-    "slug": "kinniya-3d-game-instagram-followers",
-    "date": "2026-11-24T07:36:56.736Z",
-    "modified": "2026-11-24T07:37:50.800Z",
-    "image": "/media/ecec57bd-8ae3-4b60-83ff-ea28efba9955",
-    "category": "Notes",
-    "readTime": 4
-  },
-  {
-    "url": "https://aathilducky.com/blog/i-built-an-instagram-unfollow-tracker-to-find-out-who-unfollowed-me",
-    "path": "/blog/i-built-an-instagram-unfollow-tracker-to-find-out-who-unfollowed-me",
-    "title": "I Built an Instagram Unfollow Tracker to Find Out Who Unfollowed Me",
-    "description": "How I built an Instagram unfollow tracker for Windows, macOS and Linux using React.js, Electron and SQLite.",
-    "slug": "i-built-an-instagram-unfollow-tracker-to-find-out-who-unfollowed-me",
-    "date": "2026-11-24T07:17:39.858Z",
-    "modified": "2026-11-24T07:17:39.858Z",
-    "image": "/media/e1cd40df-0e78-4b70-b00d-9f44ac8e7a6c",
-    "category": "Notes",
-    "readTime": 3
+    "url": "https://aathilducky.com/blog/scope-and-evidence-in-my-reconnaissance-tools",
+    "path": "/blog/scope-and-evidence-in-my-reconnaissance-tools",
+    "title": "Scope and Evidence in My Reconnaissance Tools",
+    "description": "A source-linked look at scope boundaries, URL provenance, redacted findings, and the manual review step in ReconForge, ducky-endpoints, and Recon Pipeline.",
+    "slug": "scope-and-evidence-in-my-reconnaissance-tools",
+    "date": "2026-12-02T06:30:00.000Z",
+    "modified": "2026-12-02T06:30:00.000Z",
+    "image": "/security-notes/scope-and-evidence.svg",
+    "category": "Security engineering",
+    "readTime": 5
   },
   {
     "url": "https://aathilducky.com/blog/tryhackme-pickle-rick-walkthrough-from-recon-to-root",
     "path": "/blog/tryhackme-pickle-rick-walkthrough-from-recon-to-root",
-    "title": "TryHackMe Pickle Rick Walkthrough \u2013 From Recon to Root",
+    "title": "TryHackMe Pickle Rick Walkthrough – From Recon to Root",
     "description": "A hands-on TryHackMe Pickle Rick CTF walkthrough covering network reconnaissance, web exploitation, reverse shells and Linux privilege escalation to gain root access.",
     "slug": "tryhackme-pickle-rick-walkthrough-from-recon-to-root",
     "date": "2026-11-15T18:43:51.906Z",
@@ -56,7 +32,7 @@
     "date": "2026-11-14T16:22:38.700Z",
     "modified": "2026-11-14T16:54:16.350Z",
     "image": "/media/80c43168-bbdc-42f1-9666-e8bd0b9255d7",
-    "category": "Notes",
+    "category": "Security journey",
     "readTime": 3
   }
 ]

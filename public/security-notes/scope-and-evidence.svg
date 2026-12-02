@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#101010"/>
+  <path d="M60 114H1140M60 594H1140" stroke="#FFFFFF" stroke-opacity=".16"/>
+  <text x="60" y="76" fill="#D76A4E" font-family="monospace" font-size="19" letter-spacing="3">SECURITY ENGINEERING / FIELD NOTES</text>
+  <text x="60" y="240" fill="#FFFFFF" font-family="Arial,sans-serif" font-weight="700" font-size="82" letter-spacing="-3">Scope. Evidence.</text>
+  <text x="60" y="335" fill="#D76A4E" font-family="Arial,sans-serif" font-weight="700" font-size="82" letter-spacing="-3">Then conclusions.</text>
+  <rect x="60" y="414" width="320" height="116" fill="#191919" stroke="#D76A4E"/>
+  <rect x="440" y="414" width="320" height="116" fill="#191919" stroke="#FFFFFF" stroke-opacity=".24"/>
+  <rect x="820" y="414" width="320" height="116" fill="#191919" stroke="#FFFFFF" stroke-opacity=".24"/>
+  <g fill="#D76A4E" font-family="monospace" font-size="15"><text x="84" y="447">01 / BOUNDARY</text><text x="464" y="447">02 / PROVENANCE</text><text x="844" y="447">03 / REVIEW</text></g>
+  <g fill="#FFFFFF" font-family="Arial,sans-serif" font-size="27" font-weight="700"><text x="84" y="494">Stay in scope</text><text x="464" y="494">Keep the context</text><text x="844" y="494">Validate the impact</text></g>
+  <path d="M390 472H427M418 464L427 472L418 480M770 472H807M798 464L807 472L798 480" stroke="#D76A4E" stroke-width="2"/>
+  <text x="60" y="635" fill="#BFBFBF" font-family="monospace" font-size="17">AATHIL DUCKY</text>
+  <text x="1140" y="635" text-anchor="end" fill="#BFBFBF" font-family="monospace" font-size="17">RECONNAISSANCE / SOURCE NOTES</text>
+</svg>
